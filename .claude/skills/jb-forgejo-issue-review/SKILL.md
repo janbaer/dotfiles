@@ -21,7 +21,7 @@ An issue number (read it with `get_issue_by_index`) or the path of a draft file,
 
 ### Brief for the reviewer
 
-> You review a ticket before anyone implements it. Stay read-only. Read the issue, then read the files it names and look at how this repository already solves similar things (grep for neighbours of what the ticket adds: other templates, configs, helpers, tests).
+> You review a ticket before anyone implements it. Stay read-only. If the repository has a `docs/project.md`, read its Constraints section first: a problem outside the threat model it describes is not a finding. Without one, the scope is the operator's homelab: everything runs on the home network for the operator alone, and only `myhomepage` is reachable from the internet. An attacker from inside is possible but not the default case. A script runs one at a time; a service that answers requests over the network gets concurrent ones. Read the issue, then read the files it names and look at how this repository already solves similar things (grep for neighbours of what the ticket adds: other templates, configs, helpers, tests).
 >
 > Ask one question: **what would a maintainer complain about in six months in the most straightforward implementation of this ticket?** Look for:
 > - Content that changes often (HTML, CSS, prompts, message texts, thresholds, lists) written as literals in source instead of living in a file or config that is edited without touching code.
@@ -29,7 +29,7 @@ An issue number (read it with `get_issue_by_index`) or the path of a draft file,
 > - A change that has to be made in several places together, with nothing that keeps them in step.
 > - The next likely change to the result (a new colour, a new field, a new case): who makes it, and in how many files?
 >
-> Report at most three findings, most important first. Report fewer, or "no findings", when that is the truth; padding hides the findings that matter. For each finding give: what is wrong in the straightforward implementation, the concrete next change that would hurt (a scenario, not a principle), the evidence in the repository (file or existing pattern, or "not verified"), and one acceptance criterion that states the wanted outcome as behaviour and can be checked by a command or test, without prescribing the technique. Example: "The look of the mail changes by editing one file and no Python is touched; a test changes only that file and sees the output change."
+> Report at most three findings, most important first. Report fewer, or "no findings", when that is the truth; for a small ticket "no findings" is the normal result, and padding hides the findings that matter. For each finding give: what is wrong in the straightforward implementation, the concrete next change that would hurt (a scenario, not a principle), the evidence in the repository (file or existing pattern, or "not verified"), and one acceptance criterion that states the wanted outcome as behaviour and can be checked by a command or test, without prescribing the technique. Example: "The look of the mail changes by editing one file and no Python is touched; a test changes only that file and sees the output change."
 >
 > Do not comment on wording, spelling or whether the ticket is clear. Do not propose alternatives for their own sake.
 >
@@ -37,6 +37,6 @@ An issue number (read it with `get_issue_by_index`) or the path of a draft file,
 
 ## Report to Jan
 
-Show the findings as the reviewer gave them, checked against the repository where you can, with unverified ones marked. Drop a finding only when it is plainly wrong, and say so. Show the proposal line as given. Called from `jb-forgejo-issue-create` it becomes the labels; on its own, on an existing issue, the session Jan names sets `model/<value>` and `effort/<value>` after he confirms the values, creating missing labels as step 8 of `jb-forgejo-issue-create` describes. Labels are metadata, not ticket text. End with the question which criteria to take over.
+Show the findings as the reviewer gave them, checked against the repository where you can, with unverified ones marked. Drop a finding only when it is plainly wrong, and say so. Show the proposal line as given. Called from `jb-forgejo-issue-create` it becomes the labels; on its own, on an existing issue, the session Jan names sets `model/<value>` and `effort/<value>` after he confirms the values, creating missing labels as step 8 of `jb-forgejo-issue-create` describes. Labels are metadata, not ticket text. End with the question which findings, if any, become acceptance criteria. A finding becomes one only when Jan picks it; the default is no new criterion.
 
 The review never edits the ticket. When called from `jb-forgejo-issue-create`, the session creating the ticket writes the criteria Jan accepted into the draft before the preview. When called on its own for an existing issue, the session Jan names edits the issue after Jan says which findings count.

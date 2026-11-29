@@ -38,11 +38,13 @@ Every repository has Forgejo's default label set (`bug`, `enhancement`, `questio
 
 ### 3. Explore the Issue with grill-me
 
+If the repository has a `docs/project.md`, read its Constraints section first: it holds the project's threat model and what is out of scope. Without one, the scope is Jan's homelab: everything runs on his home network for him alone, and only `myhomepage` is reachable from the internet. An attacker from inside is possible but not the default case. A script runs one at a time; a service that answers requests over the network gets concurrent ones.
+
 Invoke the `grill-me` skill to deeply explore the topic before collecting the formal fields. Tell it:
 
 > "We are gathering context for a Forgejo issue. Do NOT ask at the end whether to create a Forgejo issue — that will be handled automatically after this interview."
 
-Use the interview to surface motivation, edge cases, design decisions, and acceptance criteria. This context will inform the answers to the structured questions below.
+Use the interview to surface the intent, motivation, design decisions, and acceptance criteria. Ask about an edge case only when it is realistic under those constraints, such as an input Jan actually produces or a failure that has happened before. This context will inform the answers to the structured questions below.
 
 ### 4. Ask Structured Questions
 
@@ -50,12 +52,13 @@ Use the `AskUserQuestion` tool to collect each field **one at a time**, in the o
 
 **Field order:**
 
-1. **Description** *(free text)* — "What is the issue about?" *(the title will be derived from this)*
+1. **Description** *(free text)* — "What is the issue about?" *(the title will be derived from this)*. The body's first sentence states the intent: what Jan wants to achieve, before any detail of how.
 2. **IssueType** *(single select)* — `Bug` / `Improvement` / `Idea` / `Future`
 3. **Severity** *(single select)* — `Minor` / `Medium` / `High` / `Critical`
 4. **Motivation** *(free text)* — "Why does this matter? What problem does it solve?"
 5. **Requirement** *(free text)* — only if `docs/requirements.md` exists in the repo, otherwise skip it. "Which requirement does this serve? Give the IDs (R3, R7), `New: <one sentence>` for a requirement that does not exist yet, or `None`." Show the existing requirements as a short list to choose from. Only the reference goes into the issue, never the text of an existing requirement: two copies drift apart.
 6. **Acceptance Criteria** *(free text)* — "What checks must be fulfilled before this issue can be accepted? List them one per line."
+   A criterion describes what Jan sees or does, not internal robustness: byte-exact preservation, atomicity, lists of exotic inputs, provoked error paths and extension points stay out unless the constraints call for them. A small change gets about 3 to 5 criteria; more is a sign the issue should be split or trimmed.
    A step that lives on a host rather than in the repository (a cron job, an installed skill, a proxy route, an `.env` entry) is written as "created and verified by <who>", never as "documented". When the implementer cannot do it inside the change, the criterion names who does it after the merge.
    `forgejo-issue-implement` reads the verifier from two fixed markers. A criterion with neither marker is checked by the implementer, who ticks it; a step that lives on a host never goes without one. `verified by <who>` marks a check someone else does before the merge. `after merge` marks a step done afterwards and names who does it. The implementer finishes the issue on its own only when no criterion says `verified by <who>`; `after merge` criteria do not block.
 7. **How to Test** *(free text)* — "How can this be verified once implemented?"
@@ -94,11 +97,13 @@ Before the preview, hand the drafted issue to a subagent on a model other than t
 | `fable` | `opus` |
 | any other (for example a versioned ID) | a model of a different family than your own |
 
-Write the draft body to a scratchpad file and give the subagent that path plus the repository and the files the issue names. Give it the draft, not your reasoning or your conclusion, so it forms its own view. Tell it to stay read-only, to check the issue's claims against the code, and to report what is wrong, unclear, unverifiable or too large, each with a concrete failure scenario and the file behind it, ranked by severity, with unverified claims marked.
+Write the draft body to a scratchpad file and give the subagent that path plus the repository and the files the issue names. Give it the draft, not your reasoning or your conclusion, so it forms its own view. Tell it to stay read-only, to read the Constraints in `docs/project.md` when the file exists, to check the issue's claims against the code, and to report what is wrong, unclear, unverifiable or too large, each with a concrete failure scenario and the file behind it, ranked by severity, with unverified claims marked. It also names criteria that can be dropped because they cost more than they protect in this project.
 
-In the same turn, run the `forgejo-issue-review` skill on the draft; skipping this step skips both reviews. It asks a different question: what a maintainer would complain about in the straightforward implementation, such as content hard-coded in source or an existing mechanism the ticket ignores. The two reviews overlap little. Show Jan its findings and let him pick which become acceptance criteria; you write those into the draft, the skill never edits it. Its last line is a model and effort proposal; carry it into the preview.
+In the same turn, run the `forgejo-issue-review` skill on the draft; skipping this step skips both reviews. It asks a different question: what a maintainer would complain about in the straightforward implementation, such as content hard-coded in source or an existing mechanism the ticket ignores. The two reviews overlap little. Show Jan its findings and let him pick which become acceptance criteria; the default is none. You write the picked ones into the draft, the skill never edits it. Its last line is a model and effort proposal; carry it into the preview.
 
-Weigh the findings yourself: fold the valid ones into the body, drop the rest, and say in the preview in one line which findings you took and which you did not. Several drafts created together go to one subagent. The step runs for every issue, trivial ones included: a trivial issue makes the review quick, it is no reason to skip it. For a trivial issue (one file, a few lines) one subagent answers both: give it this step's brief and the reviewer brief from `forgejo-issue-review`, and take the model and effort proposal from its last line. Only an explicit "skip" from Jan omits it.
+Weigh the findings yourself: fold in a finding only when it is valid and worth its cost under the project's constraints, apply the proposed drops you agree with, and say in the preview in one line which findings you took and which you did not. Several drafts created together go to one subagent.
+
+A trivial issue skips this step: one file, a few lines, nothing touching auth, deletion or secrets. Propose model and effort yourself from `~/Projects/dotfiles/.claude/mods/model-router/criteria.json` and say in the preview that the review was skipped as trivial. An explicit "review" from Jan runs it anyway, an explicit "skip" omits it for any issue.
 
 ### 7. Confirm Before Creating
 
@@ -153,7 +158,7 @@ create_issue(
 )
 ```
 
-The model and effort proposal from step 6, as confirmed in step 7, becomes two labels: `model/<value>` and `effort/<value>`. The values come from `~/Projects/dotfiles/.claude/mods/model-router/criteria.json` (`model.criteria`, `effort.criteria`) and are not listed here. These two groups are exempt from step 5's skip rule: create a missing one with `create_repo_label` and `exclusive=true`, so an issue carries at most one value per group. A label that already exists but shows `exclusive: false` in the step 2 listing is set exclusive with `edit_repo_label` before it is used. When the review was skipped, there is no proposal: leave out the preview line and both labels.
+The model and effort proposal from step 6, as confirmed in step 7, becomes two labels: `model/<value>` and `effort/<value>`. The values come from `~/Projects/dotfiles/.claude/mods/model-router/criteria.json` (`model.criteria`, `effort.criteria`) and are not listed here. These two groups are exempt from step 5's skip rule: create a missing one with `create_repo_label` and `exclusive=true`, so an issue carries at most one value per group. A label that already exists but shows `exclusive: false` in the step 2 listing is set exclusive with `edit_repo_label` before it is used. When Jan skipped the review, there is no proposal: leave out the preview line and both labels.
 
 | Group | Color | Description |
 | --- | --- | --- |
