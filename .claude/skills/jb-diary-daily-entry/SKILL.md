@@ -215,11 +215,13 @@ Dann die Frage: **"Was nimmst du dir darüber hinaus für heute vor?"**
 
 Wenn die Liste leer ist (`keine`) oder nicht verfügbar, einfach die Standardvariante: **"Was nimmst du dir für heute vor?"**
 
-**4d. Termine aus dem Kalender gehören genauso dazu.** Was in Vorbereitung 4 zurückkam, nennst du Jan im selben Atemzug wie die Vikunja-Tasks, mit lokaler Uhrzeit und Titel, und übernimmst es in die Ziele. Beispiel:
+**4d. Termine aus dem Kalender gehören genauso dazu.** Was in Vorbereitung 4 zurückkam, nennst du Jan im selben Atemzug wie die Vikunja-Tasks, mit lokaler Uhrzeit und Titel. Termine mit Uhrzeit übernimmst du in die Ziele. Beispiel:
 
 > Im Kalender steht heute außerdem ein Termin: *14:30 Uhr, Gespräch mit der Headhunterin*. Den nehm ich mit in deine Ziele auf.
 
-Termine sind Verabredungen mit anderen, keine Vorhaben, die Jan sich selbst setzt — deshalb stehen sie **ganz oben** im Ziele-Block, vor allem anderen. Format: `- [ ] {HH:MM} Uhr {Titel}`, bei ganztägigen Terminen ohne Zeitangabe nur der Titel. Beschreibungsfelder (Links, Notizen) gehören nicht ins Ziel; wenn dort etwas Wichtiges steht, erwähn es im Chat oder im Fließtext.
+Termine sind Verabredungen mit anderen, keine Vorhaben, die Jan sich selbst setzt — deshalb stehen sie **ganz oben** im Ziele-Block, vor allem anderen. Format: `- [ ] {HH:MM} Uhr {Titel}`.
+
+**Ganztägige Termine werden kein Ziel.** Meist markieren sie nur, dass etwas passiert (Vertragsende, Abschaltung, Feiertag), ohne dass Jan etwas dafür tun muss; ein abzuhakendes Ziel daraus ist Ballast. Nenn sie im Chat und übernimm sie nur, wenn Jan es sagt, etwa bei einem Geburtstag, an dem er anrufen will. Beschreibungsfelder (Links, Notizen) gehören nicht ins Ziel; wenn dort etwas Wichtiges steht, erwähn es im Chat oder im Fließtext.
 
 **Der Wochenplan gehört ebenfalls dazu.** Was aus Vorbereitung 4 für heute im Plan steht, nennst du Jan zusammen mit Terminen und Vikunja-Tasks, mit dem Blocknamen, z. B. *„Laut Wochenplan stehen heute an: Weiterbildung (k8s-internals und linux-advanced, je eine Stunde), Haushalt (Schrank aufräumen)."* Die Blöcke übernimmst du als Ziele im Format `- [ ] {Block}: {Text}`, direkt nach den Terminen. Eine `notiz` vom Wochenende erwähnst du nur, sie wird kein Ziel. Steht für heute nichts im Plan, sag nichts dazu.
 
