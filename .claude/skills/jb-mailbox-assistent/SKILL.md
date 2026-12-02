@@ -44,8 +44,8 @@ Start der Session, verbindet sich der Server nicht, und jeder Aufruf schlägt
 fehl. Das passiert regelmäßig genug, um es vorher zu prüfen.
 
 Prüfe nur den Server, den du für die aktuelle Aufgabe brauchst, nicht alle
-drei. Ein billiger Leseaufruf genügt: `mcp__caldav-mcp__list-calendars` für
-Termine, `mcp__carddav-mcp__list-address-books` für Kontakte,
+drei. Ein billiger Leseaufruf genügt: `mcp__caldav-mcp__list_calendars` für
+Termine, `mcp__carddav-mcp__list_address_books` für Kontakte,
 `mcp__imap-mcp__list_folders` für Mail.
 
 Kommt ein Verbindungsfehler, sag Jan:
@@ -57,7 +57,7 @@ Rate nicht herum und bau keinen Umweg. Ohne Server keine Daten.
 
 ## Kontakte
 
-Werkzeuge: `mcp__carddav-mcp__list-contacts` und `get-contact`.
+Werkzeuge: `mcp__carddav-mcp__list_contacts` und `get_contact`.
 
 Adressbücher, in dieser Reihenfolge suchen. Die URLs sind absolut, anders als
 beim Kalender:
@@ -67,9 +67,9 @@ beim Kalender:
 | Kontakte | `https://dav.mailbox.org/carddav/32/` |
 | Private Adressen | `https://dav.mailbox.org/carddav/43/` |
 
-`list-contacts` liefert Name, UID, Mailadressen und Telefonnummern von rund 25
+`list_contacts` liefert Name, UID, Mailadressen und Telefonnummern von rund 25
 Karten, das ist billig genug für eine Suche nach Namen. Für Adresse,
-Geburtstag oder Beziehungen danach `get-contact` mit der UID. Eingebettete
+Geburtstag oder Beziehungen danach `get_contact` mit der UID. Eingebettete
 Fotos sind in der zurückgegebenen vCard durch einen Größenhinweis ersetzt,
 der Aufruf ist also auch bei Karten mit Portrait unbedenklich.
 
@@ -77,7 +77,7 @@ der Aufruf ist also auch bei Karten mit Portrait unbedenklich.
 
 Diese Auflösung läuft immer über **Jans eigene Karte**, UID
 `af2d3f63-a277-4d62-97e8-4f34fead255d` im Adressbuch `Kontakte`. Ein
-`get-contact` darauf liefert das Feld `relations`:
+`get_contact` darauf liefert das Feld `relations`:
 
 ```json
 {"Spouse": "Susann Baer", "Mother": "Edith Baer", "Brother": "Randolf Baer"}
@@ -148,8 +148,8 @@ also echte Umlaute und keine Gedankenstriche.
 
 ## Termine
 
-Werkzeuge: `mcp__caldav-mcp__list-events`, `create-event`, `update-event`,
-`delete-event`.
+Werkzeuge: `mcp__caldav-mcp__list_events`, `create_event`, `update_event`,
+`delete_event`.
 
 Kalender-URLs (relativ, nicht absolut, anders als bei CardDAV):
 
@@ -160,9 +160,9 @@ Kalender-URLs (relativ, nicht absolut, anders als bei CardDAV):
 
 Die vier Kalender `Aufgaben`, `Computer`, `Erledigt` und `Soon` enthalten nur
 VTODO und bleiben außen vor. Stimmt eine URL nicht mehr, hol sie über
-`list-calendars` neu.
+`list_calendars` neu.
 
-**Zeiten kommen und gehen in UTC.** `list-events` liefert `...Z`, Jan lebt in
+**Zeiten kommen und gehen in UTC.** `list_events` liefert `...Z`, Jan lebt in
 Europe/Berlin. Rechne vor der Ausgabe um: im Sommer plus zwei Stunden, im
 Winter plus eine. Ein Termin auf `12:30:00.000Z` ist im August 14:30 Uhr.
 Beim Anlegen umgekehrt den Offset explizit hinschreiben,
@@ -175,7 +175,7 @@ Zeitraum, mehrere Einträge teilen sich also dieselbe `uid`. Das Feld
 benennt den einzelnen Termin darin.
 
 **Achtung bei Serien:** `uid` bezeichnet die **ganze Serie**, nicht die Zeile,
-die du gerade vor dir hast. `delete-event` mit dieser `uid` löscht damit alle
+die du gerade vor dir hast. `delete_event` mit dieser `uid` löscht damit alle
 Termine der Serie, auch wenn Jan nur von einem gesprochen hat. Einen einzelnen
 Termin herauszunehmen können die Werkzeuge nicht. Sag ihm das und verweise auf
 die Weboberfläche, statt die Serie zu löschen.
@@ -188,22 +188,22 @@ zusammen mit `wholeDay: true`: für den 25. bis 29. August `start` auf
 `2026-08-25T00:00:00+02:00` und `end` auf `2026-08-29T00:00:00+02:00`. Für
 einen einzelnen Tag stehen beide auf demselben Datum.
 
-Bei einem mehrtägigen Termin nach dem Anlegen einmal mit `list-events`
+Bei einem mehrtägigen Termin nach dem Anlegen einmal mit `list_events`
 nachsehen und die Tage gegen das prüfen, was Jan gesagt hat. Ein falscher
 Urlaub fällt sonst erst am Abreisetag auf. Stimmt es nicht, löschen und neu
-anlegen, denn `update-event` läuft nur einmal (siehe unten).
+anlegen, denn `update_event` läuft nur einmal (siehe unten).
 
-**Frei, gebucht oder abwesend lässt sich nicht setzen.** Weder `create-event`
+**Frei, gebucht oder abwesend lässt sich nicht setzen.** Weder `create_event`
 noch die darunterliegende Bibliothek kennen das Feld `TRANSP`. Wenn Jan das
 verlangt, sag es ihm und verweise auf die Weboberfläche, statt es stillschweigend
 zu übergehen.
 
-**Teilnehmer lassen sich nicht eintragen.** `create-event` hat keinen solchen
+**Teilnehmer lassen sich nicht eintragen.** `create_event` hat keinen solchen
 Parameter, und `ts-caldav` kennt `ATTENDEE` auf Terminebene nicht. Einen
 Termin mit jemandem zu teilen geht also nur in der Weboberfläche. Was du
 stattdessen anbieten kannst: einen Mailentwurf mit den Eckdaten.
 
-**`update-event` läuft pro Termin nur einmal.** Die zweite Änderung am selben
+**`update_event` läuft pro Termin nur einmal.** Die zweite Änderung am selben
 Termin scheitert mit `Event with the specified uid does not match`, in
 Wahrheit ein HTTP 412 auf dem `If-Match`. Das trifft ganztägige und
 zeitgebundene Termine gleichermassen und ist ungeklärt. Sammle Änderungen
@@ -241,17 +241,16 @@ Löschen gibt es nicht.
 
 | Symptom | Ursache | Lösung |
 | --- | --- | --- |
-| Kontaktliste leer | Fork nicht gebaut, `npm run build` fehlt | siehe Konfiguration |
-| Termine mit Datum aus 2024 | dito, Serienauflösung fehlt | siehe Konfiguration |
+| Kontaktliste leer | falsches Adressbuch, `addressBookUrl` stimmt nicht | `list_address_books` neu holen |
 | Termin zwei Stunden verschoben | Zeit als UTC geschrieben | Offset `+02:00` benutzen |
 | Verbindungsfehler | Passwort fehlte beim Sessionstart | Jan bitten, `/mcp` auszuführen |
 | Kein Sendewerkzeug | Absicht, nicht Fehler | Entwurf anlegen, Jan schickt selbst |
 
 ## Konfiguration
 
-Die drei Server (`imap-mini-mcp`, `caldav-mcp`, `carddav-mcp`) laufen aus lokalen Klonen unter `~/Projects`. Einrichtung und Hintergrund stehen in `scripts/README.md`.
+`caldav-mcp` und `carddav-mcp` laufen per `npx` mit festgepinnter Version aus npm, `imap-mini-mcp` aus einem lokalen Klon unter `~/Projects`. Einrichtung und Hintergrund stehen in `scripts/README.md`.
 
-**Nach jedem `git pull` oder `git checkout` in einem dieser Verzeichnisse
-muss neu gebaut werden.** Sonst zeigt die Konfiguration auf einen veralteten
+**Nach jedem `git pull` oder `git checkout` im Verzeichnis von
+`imap-mini-mcp` muss neu gebaut werden.** Sonst zeigt die Konfiguration auf einen veralteten
 `dist`-Ordner, und der Fehler ist unsichtbar, weil ein bereits laufender
 Serverprozess den alten Code im Speicher behält.

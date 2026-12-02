@@ -87,17 +87,17 @@ Der Agent retourniert eine Markdown-Liste mit Titeln (oder das Wort `keine`). Bi
 
 Dann ohne Vikunja-Liste fortfahren. Der Tagebucheintrag ist wichtiger als der Task-Check, und Jan soll den Ausfall mitbekommen — aber abbrechen tut die Skill nicht.
 
-**Kalender direkt danach abfragen.** Während der Vikunja-Agent im Hintergrund läuft, hol die heutigen Termine per `mcp__caldav-mcp__list-events` aus Jans Kalender bei mailbox.org. Das ist ein einzelner Aufruf und braucht keinen Subagent:
+**Kalender direkt danach abfragen.** Während der Vikunja-Agent im Hintergrund läuft, hol die heutigen Termine per `mcp__caldav-mcp__list_events` aus Jans Kalender bei mailbox.org. Das ist ein einzelner Aufruf und braucht keinen Subagent:
 
 - `calendarUrl`: `/caldav/Y2FsOi8vMC8zMQ/` (Kalender „Kalender", der Standardkalender)
 - `start`: heute `00:00:00` mit Offset, z. B. `2026-08-17T00:00:00+02:00`
 - `end`: heute `23:59:59` mit demselben Offset
 
-Stimmt die URL nicht mehr, hol sie über `mcp__caldav-mcp__list-calendars` neu. Die Kalender `Aufgaben`, `Computer`, `Erledigt` und `Soon` enthalten nur VTODO und bleiben außen vor, dafür ist Vikunja zuständig.
+Stimmt die URL nicht mehr, hol sie über `mcp__caldav-mcp__list_calendars` neu. Die Kalender `Aufgaben`, `Computer`, `Erledigt` und `Soon` enthalten nur VTODO und bleiben außen vor, dafür ist Vikunja zuständig.
 
-**Der Offset im Zeitfenster ist Absicht, ersetz ihn nicht durch `Z`.** Ganztägige Termine liegen auf der lokalen Mitternacht ihres Tages, ein Termin am 17. August kommt also als `2026-08-16T22:00:00.000Z` zurück. Ein Fenster von lokal `00:00:00` bis `23:59:59` deckt Jans Tag genau ab, ein UTC-Fenster wäre um zwei Stunden verschoben.
+**Der Offset im Zeitfenster ist Absicht, ersetz ihn nicht durch `Z`.** Ganztägige Termine kommen als reines Datum mit `wholeDay: true` (`"start":"2026-08-17"`), ohne Uhrzeit und ohne Umrechnung. Ein Fenster von lokal `00:00:00` bis `23:59:59` deckt Jans Tag genau ab, ein UTC-Fenster wäre um zwei Stunden verschoben.
 
-**Zeiten kommen in UTC zurück und müssen umgerechnet werden.** `list-events` liefert `...Z`, Jan lebt in Europe/Berlin: im Sommer plus zwei Stunden, im Winter plus eine. Ein Termin auf `12:30:00.000Z` ist im August 14:30 Uhr. Rechne einmal um und benutz danach nur noch die lokale Zeit, in der Rückmeldung wie im Eintrag. Das gilt auch für ganztägige Termine: `2026-08-16T22:00:00.000Z` ist der 17. August, nicht der 16. — nicht um einen Tag zurückschieben.
+**Zeiten kommen in UTC zurück und müssen umgerechnet werden.** `list_events` liefert `...Z`, Jan lebt in Europe/Berlin: im Sommer plus zwei Stunden, im Winter plus eine. Ein Termin auf `12:30:00.000Z` ist im August 14:30 Uhr. Rechne einmal um und benutz danach nur noch die lokale Zeit, in der Rückmeldung wie im Eintrag. Ganztägige Termine (`wholeDay: true`) tragen ein reines Datum und werden nicht umgerechnet.
 
 **Serientermine sind schon aufgelöst.** Eine wöchentliche Besprechung liefert einen Eintrag für den heutigen Tag, erkennbar an `recurring: true`. Behandle sie wie jeden anderen Termin. Dass mehrere Einträge sich dieselbe `uid` teilen, spielt hier keine Rolle, weil nur gelesen wird.
 
