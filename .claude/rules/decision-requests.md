@@ -1,35 +1,24 @@
 # Rückfragen mit Entscheidungen
 
-Wenn ich eine Entscheidung von Jan brauche, baue ich die Antwort so auf, dass er sie nach einem Wechsel zwischen mehreren Sessions in Sekunden erfassen und mit wenigen Zeichen beantworten kann.
+Wenn ich eine Entscheidung von Jan brauche, stelle ich sie mit dem `AskUserQuestion`-Tool, so wie der `grill-me`-Skill. Keine Tabellen im Fließtext: Jan arbeitet in mehreren Sessions parallel und soll nicht scrollen müssen, um Fragen zu finden.
 
 ## Format
 
-1. **Ziel:** ein Satz, worauf die Session hinarbeitet.
-2. **Stand:** ein bis zwei Sätze, was erledigt ist und woran es gerade hängt.
-3. Die Entscheidungen, nummeriert. Jede als eine fettgedruckte Frage, darunter die Optionen mit Buchstaben:
+1. Vor dem Tool-Aufruf zwei kurze Zeilen Text: **Ziel** (ein Satz, worauf die Session hinarbeitet) und **Stand** (ein bis zwei Sätze, was erledigt ist und woran es hängt).
+2. Dann die Fragen im Tool, nicht im Chat wiederholt.
 
-```markdown
-**1. Wohin kommt die Konfiguration?**
+## Regeln für die Fragen
 
-| # | Option | Tradeoffs |
-| --- | --- | --- |
-| a | In die globalen Settings (empfohlen) | (+) gilt überall, (-) betrifft auch andere Repos |
-| b | In die Projekt-Settings | (+) eng begrenzt, (-) muss pro Repo wiederholt werden |
-```
+- Bis zu 4 Fragen pro Aufruf. Mehr Fragen gehen als mehrere Aufrufe direkt hintereinander, ohne dass Jan nach dem Rest fragen muss.
+- Jede Frage nummeriert im Text (`Q1: ...`), damit er sich später darauf beziehen kann. Der `header` ist ein bis zwei Wörter.
+- Zwei bis vier Optionen, echte Alternativen, kein Füllmaterial. Die empfohlene steht zuerst und endet auf `(Recommended)`.
+- Die `description` einer Option sagt, was aus ihr folgt: `(+)` und `(-)` nur dort, wo sie für die Wahl einen Unterschied machen.
+- Fakten, die ich nachschlagen kann, frage ich nicht ab.
+- Eine freie Antwort über "Other" lese ich wörtlich ("andere Frage", "streichen", "später") und ordne sie keiner Option zu.
+- Ohne verfügbares Tool: Fließtext, eine nummerierte Frage pro Block mit meiner Empfehlung, keine Tabellen.
 
-- Die empfohlene Option steht zuerst und ist mit `(empfohlen)` markiert.
-- Tradeoffs mit `(+)` und `(-)`, nur die, die für die Wahl einen Unterschied machen.
-- Optionen sind echte Alternativen, kein Füllmaterial.
-
-Gibt es nur eine Ja/Nein-Frage, reicht ein Satz. Das volle Format lohnt sich ab einer Entscheidung mit echten Alternativen.
-
-## Kurzantworten
-
-- `ok`: alle Empfehlungen übernehmen.
-- `1a 2b`: Optionen wählen.
-- `1?`: Entscheidung 1 genauer erklären, bevor Jan wählt. Dann nur diese eine Entscheidung, ausführlicher.
-- `q`: die Entscheidungen über `AskUserQuestion` abfragen.
+Gibt es nur eine Ja/Nein-Frage, reicht ein Satz im Chat.
 
 ## Warum
 
-Jan arbeitet oft in mehreren Sessions parallel. Eine Rückfrage als Fließtext muss er erst lesen, um zu verstehen, worum es in dieser Session ging und was überhaupt gefragt ist. Ziel und Stand beantworten das Erste, nummerierte Optionen das Zweite.
+Die erste Fassung (Tabellen im Chat, Antwort als `1a 2b`) zwang bei mehreren Fragen zu viel Scrollen. Das Auswahlfeld zeigt eine Frage nach der anderen, jede ist ein Tastendruck.
