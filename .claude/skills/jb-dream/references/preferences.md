@@ -24,3 +24,6 @@ Memory is a short map of lessons Claude learned the hard way, that are still tru
 <!-- One line each: "YYYY-MM-DD: <lesson>. (<what the user did: reverted, skipped, commented>)" -->
 2026-11-17: A file named like a secret is not a leak by itself. Check whether it holds values or only reads them (gopass, env) before calling it a security problem. (commented)
 2026-11-17: Facts backed by git history or a direct correction from Jan are wanted, also skill bugs he reported. Hold back less for these. (saved)
+2026-12-03: When a rule depends on the case (e.g. where service-versions.json is committed), save both cases, not one blanket line. (commented)
+2026-12-03: A comment that corrects a fact (n8n v3, not v2.x) is applied to the note as written. (commented)
+2026-12-03: One-off cleanup decisions on a single host with no lasting lesson are not wanted as memory. (skipped)
