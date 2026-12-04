@@ -49,6 +49,9 @@
     "deny": [
       "Bash(gopass:*)"
     ],
+    "additionalDirectories": [
+      "~/Projects/dotfiles"
+    ],
     "defaultMode": "auto"
   },
   "env": {
