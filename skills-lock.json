@@ -1,131 +1,131 @@
 {
-  "version": 2,
   "skills": {
     "anatomy": {
-      "source": "wheresryan22/anatomy",
       "commit": "1482e8469b0a9e0d8cc18ea2740a01423d29ae80",
-      "sourceType": "github",
+      "computedHash": "a9a04fcc6d8e5e8229657523b02779954821b31d630617cdb6457dfd34cd0993",
       "skillPath": "SKILL.md",
-      "computedHash": "a9a04fcc6d8e5e8229657523b02779954821b31d630617cdb6457dfd34cd0993"
+      "source": "wheresryan22/anatomy",
+      "sourceType": "github"
     },
     "archify": {
-      "source": "tt-a1i/archify",
-      "commit": "fe63737a0e06dc59db4d4e0f11e44bd4c0ff6ffd",
-      "sourceType": "github",
+      "commit": "9045d28304f325409b5170198633bb653fc203b9",
+      "computedHash": "fd04c61ec2090e0cec23f45547bf7ed00a38e965893a531e55c2dd99a612e866",
       "skillPath": "archify/SKILL.md",
-      "computedHash": "bb2089d6702a90407af959da82006a7b9115fbfeeba6654b5977da965bb3a791"
+      "source": "tt-a1i/archify",
+      "sourceType": "github"
     },
     "clarity": {
-      "source": "addyosmani/clarity",
       "commit": "e27ceeff60368cf6966b4ea00a5b9b36418ee9a0",
-      "sourceType": "github",
+      "computedHash": "a6a0bceb9dd289960d504620bb977020ee179e356766d984fbc9555d99836376",
       "skillPath": "SKILL.md",
-      "computedHash": "a6a0bceb9dd289960d504620bb977020ee179e356766d984fbc9555d99836376"
+      "source": "addyosmani/clarity",
+      "sourceType": "github"
     },
     "code-review-excellence": {
-      "source": "wshobson/agents",
-      "commit": "c96b5f6552dba32e4492307493ee613581430715",
-      "sourceType": "github",
+      "commit": "e66c24f24d475dff3d34cc3042038b4003ced44e",
+      "computedHash": "1cc17f0cc82c1bcf1282b7a2de968ed9509f93c78f01fe511b2b4a36a79ffa08",
       "skillPath": "plugins/developer-essentials/skills/code-review-excellence/SKILL.md",
-      "computedHash": "1cc17f0cc82c1bcf1282b7a2de968ed9509f93c78f01fe511b2b4a36a79ffa08"
+      "source": "wshobson/agents",
+      "sourceType": "github"
     },
     "herdr": {
-      "source": "herdrdev/herdr",
-      "commit": "e8d7d9705a7a2c89cef4dd42079379f05685af87",
-      "sourceType": "github",
+      "commit": "fc0f99a5c54e40e60270c4f91c20ebaef03bb924",
+      "computedHash": "344ecec0a92a8e56ae86c2bc4cd30d94478a4fb85790e0c8de35cb7cd7ef48a9",
       "skillPath": "skills/herdr/SKILL.md",
-      "computedHash": "344ecec0a92a8e56ae86c2bc4cd30d94478a4fb85790e0c8de35cb7cd7ef48a9"
+      "source": "herdrdev/herdr",
+      "sourceType": "github"
     },
     "humanizer": {
-      "source": "blader/humanizer",
       "commit": "a32f24407364c74c812b43c15926d638bee1e072",
-      "sourceType": "github",
+      "computedHash": "6da5d71e32eb66770b4c1ebe38b7e5c271bfca6290c9248aeb8449a84dbfe914",
       "skillPath": "SKILL.md",
-      "computedHash": "6da5d71e32eb66770b4c1ebe38b7e5c271bfca6290c9248aeb8449a84dbfe914"
+      "source": "blader/humanizer",
+      "sourceType": "github"
     },
     "ponytail": {
-      "source": "DietrichGebert/ponytail",
       "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
-      "sourceType": "github",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
       "skillPath": "skills/ponytail/SKILL.md",
-      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b"
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
     },
     "ponytail-audit": {
-      "source": "DietrichGebert/ponytail",
       "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
-      "sourceType": "github",
+      "computedHash": "20dca08a5d047285c61702d496317eb84f501bbd573a45f3c8f93fdb3cecde4c",
       "skillPath": "skills/ponytail-audit/SKILL.md",
-      "computedHash": "20dca08a5d047285c61702d496317eb84f501bbd573a45f3c8f93fdb3cecde4c"
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
     },
     "ponytail-debt": {
-      "source": "DietrichGebert/ponytail",
       "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
-      "sourceType": "github",
+      "computedHash": "6bcafbbd5d7ab3c09fbe1b040c2c8f3d0aae3c7e6e24339be253af354ab5cacd",
       "skillPath": "skills/ponytail-debt/SKILL.md",
-      "computedHash": "6bcafbbd5d7ab3c09fbe1b040c2c8f3d0aae3c7e6e24339be253af354ab5cacd"
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
     },
     "ponytail-review": {
-      "source": "DietrichGebert/ponytail",
       "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
-      "sourceType": "github",
+      "computedHash": "fe7b781db99ce79d931cdc798b3fbccd84b82538de4a3fc5f6d9d466946d1458",
       "skillPath": "skills/ponytail-review/SKILL.md",
-      "computedHash": "fe7b781db99ce79d931cdc798b3fbccd84b82538de4a3fc5f6d9d466946d1458"
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github"
     },
     "retro": {
-      "source": "mattpocock/skills",
-      "commit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
-      "sourceType": "github",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "computedHash": "b8a9784599cae6ee8fcb214ae02ed857a1b36503ea1bc82bbe9fd8c149a87aaf",
       "skillPath": "skills/engineering/retro/SKILL.md",
-      "computedHash": "e260aefb7b75b3548a3ee9883afbf8808e521f2e86feec92399617894f83b7c2"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "security-audit": {
-      "source": "cloudflare/security-audit-skill",
       "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
-      "sourceType": "github",
+      "computedHash": "8513eb3b2c39b8d05ef4f47b32ef4d18280b93a5efb91d8df6272f7435034af5",
       "skillPath": "skills/security-audit/SKILL.md",
-      "computedHash": "8513eb3b2c39b8d05ef4f47b32ef4d18280b93a5efb91d8df6272f7435034af5"
+      "source": "cloudflare/security-audit-skill",
+      "sourceType": "github"
     },
     "security-best-practices": {
-      "source": "openai/skills",
       "commit": "49f948faa9258a0c61caceaf225e179651397431",
-      "sourceType": "github",
+      "computedHash": "f3a018deca655724357a5576d36026b78f174a97094d42d3ef5f7ff08c9c1f27",
       "skillPath": "skills/.curated/security-best-practices/SKILL.md",
-      "computedHash": "f3a018deca655724357a5576d36026b78f174a97094d42d3ef5f7ff08c9c1f27"
+      "source": "openai/skills",
+      "sourceType": "github"
     },
     "security-threat-model": {
-      "source": "openai/skills",
       "commit": "49f948faa9258a0c61caceaf225e179651397431",
-      "sourceType": "github",
+      "computedHash": "6d66f27a8e4353f49264547acf4e541efd835f2e3a2d91f5a43e2104be5bd65e",
       "skillPath": "skills/.curated/security-threat-model/SKILL.md",
-      "computedHash": "6d66f27a8e4353f49264547acf4e541efd835f2e3a2d91f5a43e2104be5bd65e"
+      "source": "openai/skills",
+      "sourceType": "github"
     },
     "vermenschlichen": {
-      "source": "LOGIN-TB/claude-skills",
       "commit": "471a7a2273f77c43ddab6910a15cba6807ff6229",
-      "sourceType": "github",
+      "computedHash": "99e7b740ba40c09c64be59f70f57a41425cd8e3e06c7d348b2ec8f5de9ab2716",
       "skillPath": "skills/vermenschlichen/SKILL.md",
-      "computedHash": "99e7b740ba40c09c64be59f70f57a41425cd8e3e06c7d348b2ec8f5de9ab2716"
+      "source": "LOGIN-TB/claude-skills",
+      "sourceType": "github"
     },
     "wait-what": {
-      "source": "mattpocock/skills",
-      "commit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
-      "sourceType": "github",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "computedHash": "70c9bf9f5a84b6849760f9492f569d5aa12307a0310323fde5f583144730c26c",
       "skillPath": "skills/productivity/wait-what/SKILL.md",
-      "computedHash": "70c9bf9f5a84b6849760f9492f569d5aa12307a0310323fde5f583144730c26c"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "writing-clearly-and-concisely": {
-      "source": "softaworks/agent-toolkit",
       "commit": "3027f20f3181758385a1bb8c022d4041dfb4de84",
-      "sourceType": "github",
+      "computedHash": "054d0502e8adb60b0b62c3b144bae30b27e9bcc3d4089b33404f10b5a9a27bb4",
       "skillPath": "skills/writing-clearly-and-concisely/SKILL.md",
-      "computedHash": "054d0502e8adb60b0b62c3b144bae30b27e9bcc3d4089b33404f10b5a9a27bb4"
+      "source": "softaworks/agent-toolkit",
+      "sourceType": "github"
     },
     "writing-for-agents": {
-      "source": "mattpocock/skills",
-      "commit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
-      "sourceType": "github",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
       "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
-      "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
