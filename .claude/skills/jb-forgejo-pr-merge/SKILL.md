@@ -147,7 +147,11 @@ merge_pull_request(
 )
 ```
 
-The title is the PR title.
+The squash commit lands on the base branch, so its title follows the commit format of
+`commits.md`: `{component} {emoji}: {message} (#N)`. When the PR title already has that
+shape, use it as is. Otherwise prefix it: the component is the top-level area of the
+changed files (`git diff --name-only` of the PR; in dotfiles `.claude/` is `claude`), the
+emoji the type of the change. A PR title written from an issue title usually lacks both.
 
 Passing `delete_branch_after_merge=true` lets Forgejo delete the remote branch server-side. Forgejo also closes the PR and — if the PR body contains `closes #N` — automatically closes the linked issue.
 
