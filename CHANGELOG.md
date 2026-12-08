@@ -2,6 +2,15 @@
 
 This file describes all changes in the project.
 
+## 2026-12-08
+---
+
+- Add the `council` skill: five roles (Developer, Security, Operations, Prioritizer, Challenger) weigh a question or a Forgejo issue in up to two rounds, so a decision does not rest on one view
+- Read a council round aloud with one voice per role in the `speak` mod, with German role names and a Council tab in the panel to try other voices
+- Park work in handoffs to pick up later, get the gist of long Forgejo issues, import ICS events with reminders, and give squash merges the commit format
+- Ask decisions through selection boxes, keep the "du", put the hostname into context, and cut wasted `ai` review rounds by sizing issues to the homelab
+- Pin newer archify, retro and mattpocock skills, run the CalDAV/CardDAV MCP from npm, and start Claude Code in the fullscreen TUI with code mode
+
 ## 2026-11-22
 ---
 
