@@ -13,7 +13,8 @@ disable-model-invocation: false
 
 Merges a Pull Request using a squash commit, cleans up the branch locally and then
 releases it with the **forgejo-release** skill, which alone owns the version bump and the
-changelog. This skill never touches `CHANGELOG.md`. The release is skipped with
+changelog, and deploys the changed parts where the project says how. This skill never
+touches `CHANGELOG.md`. The release is skipped with
 `no-release`, so several PRs can land before one deploy.
 
 Optional arguments: the PR number, `patch` (default), `minor` or `major` for the bump,
@@ -171,6 +172,16 @@ since the last release, so a PR merged earlier with `no-release` goes out with t
 
 With `no-release`, skip this and end with one line that the change is merged but not
 released, and that `/forgejo-release` deploys it.
+
+### 9. Deploy what the merge changed
+
+Only when the project's `CLAUDE.md` or `README.md` says how a merged change reaches its
+hosts (in `ansible-homelab`: a `provision.sh` run per changed service). Derive the parts
+to deploy from `git diff --name-only <merge-sha>^ <merge-sha>`, deploy each of them and
+check that it works, the way the project's own rules ask for. No confirmation: a deploy
+that verifies the merged change is part of the work. End with one line per deployed part
+and its result. A part that cannot be deployed now (host down, a step only Jan can do) is
+named in that list as open, never left out.
 
 ## MCP Tools Reference
 

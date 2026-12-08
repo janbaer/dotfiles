@@ -140,6 +140,8 @@ If the **Ask** bucket is not empty, collect every item from this round into one 
 3. Right before pushing or commenting, check again for a `**Review limit reached**` comment newer than the L1 review: the workflow posts it a few seconds after the review, so L1 may have looked too early. If it is there, stop as in L1 and leave everything unpushed.
 4. If something was fixed, commit following the commit rules and push once. If nothing was fixed and only the description changed, do not push an empty commit. Post one PR comment with `create_issue_comment` instead that names each declined point and its reason in a sentence; the comment starts the next round. Do not do both, and do not answer each inline comment separately, since every comment starts its own round.
 
+A commit Jan asks for while a review is running (a rename, a quick change) waits for that review. It goes out in the same push as that review's fixes, because a push in between starts a round that only repeats the running one.
+
 ### L6. Wait for the next review
 
 The workflow waits 60 s before it starts and the review takes about as long again, so a review lands two to three minutes after the PR opens or the push. Wait in the background (`sleep 150`, Bash with `run_in_background: true`), then look for an `ai` review with an `id` above the one from L1; on a PR that had no `ai` review yet, any `ai` review counts. If there is none, wait 90 s, then 150 s, then 210 s, and check again after each wait. After the fourth miss (about 10 minutes after the PR opened or the push), say in one line that no review arrived and stop.
