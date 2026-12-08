@@ -71,6 +71,8 @@ list_issue_comments(owner, repo, index=N)
 
 Understand what the issue is about before doing anything else.
 
+Then read `## Preconditions` (format: `~/Projects/dotfiles/.claude/skills/jb-forgejo-issue-create/references/issue-format.md`). While any item there is unticked, stop before step 3: name the open preconditions and send a notification via the **`ntfy-me`** skill with `--topic claude`, `--title "Precondition open"` and the body `#N: <open preconditions>`. Set or remove no label and post no comment; the checkboxes are the only state. A later run with every precondition ticked continues here.
+
 ### 3. Create feature branch
 
 Ensure the main branch is checked out and up to date before branching:
@@ -119,14 +121,14 @@ Run the project's test and lint commands before committing. Fix failures before 
 
 ### 8. Execute the "How to Test" scenarios
 
-Re-read the **"How to Test"** section from the original issue (fetched in step 2). Execute every scenario described there — use the available browser tools if the issue requires UI interaction. This is **mandatory**, not optional.
+Re-read the **"How to Test"** section from the original issue (fetched in step 2). Execute every scenario the implementer runs (a step for Jan stays his) — use the available browser tools if the issue requires UI interaction. This is **mandatory**, not optional.
 
-- If all scenarios pass → proceed to commit
-- If any scenario fails → fix the issue, re-run tests and lint, then re-verify all scenarios
+- If all your scenarios pass → proceed to commit
+- If any of them fails → fix the issue, re-run tests and lint, then re-verify all your scenarios
 
 Do not skip this step even if automated tests pass. Automated tests verify correctness; the "How to Test" scenarios verify that the feature works as the user intended.
 
-**Tick the acceptance criteria you verified.** Run the check for every acceptance criterion whose verifier is the implementer. When a check passes, tick that criterion in the issue: read the body fresh with `get_issue_by_index`, change only the `- [ ]` of the verified lines to `- [x]`, write it back with `update_issue`. Leave a criterion unticked when it says `verified by <who>` (a check before the merge) or `after merge`. A criterion you cannot run yourself that carries neither marker is a defect in the issue: name it and do not tick it. When a check fails, fix the cause and run it again; a criterion with a failed check is never ticked and never skipped. Never tick a criterion without an executed check and its observed result.
+**Tick the acceptance criteria you verified.** Run the check for every acceptance criterion whose verifier is the implementer. When a check passes, tick that criterion in the issue: read the body fresh with `get_issue_by_index`, change only the `- [ ]` of the verified lines to `- [x]`, write it back with `update_issue`. Which criteria are yours is defined in the issue format file named in step 2; leave every other one unticked, and never tick an item under `## Preconditions` or `## After merge`. A criterion you cannot run yourself that carries no marker is a defect in the issue: name it and do not tick it. When a check fails, fix the cause and run it again; a criterion with a failed check is never ticked and never skipped. Never tick a criterion without an executed check and its observed result.
 
 Before committing, check once more whether the implementation forced a decision that the design documents (`docs/design.md`, `docs/services/`, `docs/roles/`) do not list yet. Add it via the `update` mode of **forgejo-project-interview**.
 
@@ -142,15 +144,14 @@ git push -u origin feature/42-fix-login-redirect
 
 Finish automatically by invoking the **forgejo-issue-finish** skill when all of these hold:
 
-- the issue has at least one acceptance criterion, and every criterion without a marker is ticked
-- no criterion says `verified by <who>`
-- tests and lint are green, and every "How to Test" scenario ran and passed
+- every acceptance criterion without a marker is ticked
+- tests and lint are green, and every "How to Test" scenario the implementer runs ran and passed
 - the issue has no `blocked` label, no open question is left and no TODO from this change remains in the code
 - the implementation does not deviate from the issue
 
-Criteria marked `after merge` do not block.
+Open `verified by <who>` criteria and `## After merge` items do not block (see the issue format file named in step 2).
 
-In the final message, on both paths, list each ticked criterion with the check that was run and its result, each open `after merge` criterion with who does it, and each `verified by <who>` criterion left for that person.
+In the final message, on both paths, list each ticked criterion with the check that was run and its result, each open post-merge check with who does it, and each `verified by <who>` criterion left for that person.
 
 Otherwise send a notification via the **`ntfy-me`** skill and end here. Name the criteria left for the user in the body:
 

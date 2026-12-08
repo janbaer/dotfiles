@@ -57,22 +57,23 @@ Use the `AskUserQuestion` tool to collect each field **one at a time**, in the o
 3. **Severity** *(single select)* — `Minor` / `Medium` / `High` / `Critical`
 4. **Motivation** *(free text)* — "Why does this matter? What problem does it solve?"
 5. **Requirement** *(free text)* — only if `docs/requirements.md` exists in the repo, otherwise skip it. "Which requirement does this serve? Give the IDs (R3, R7), `New: <one sentence>` for a requirement that does not exist yet, or `None`." Show the existing requirements as a short list to choose from. Only the reference goes into the issue, never the text of an existing requirement: two copies drift apart.
-6. **Acceptance Criteria** *(free text)* — "What checks must be fulfilled before this issue can be accepted? List them one per line."
+6. **Preconditions** *(free text)* — "What do you have to do before the work can start?" A secret, a user or a repository to create; `None` when there is nothing.
+7. **Acceptance Criteria** *(free text)* — "What checks must be fulfilled before this issue can be accepted? List them one per line. Which checks only make sense once the change is live, and who does them?" The second answer becomes `## After merge`.
    A criterion describes what Jan sees or does, not internal robustness: byte-exact preservation, atomicity, lists of exotic inputs, provoked error paths and extension points stay out unless the constraints call for them. A small change gets about 3 to 5 criteria; more is a sign the issue should be split or trimmed.
    A secret criterion names only the place the service reads the secret from (its vault), never a private store such as Gopass. A criterion about measured values or device data names only what the research has shown to exist, per device type; a value the research did not confirm stays out.
-   A step that lives on a host rather than in the repository (a cron job, an installed skill, a proxy route, an `.env` entry) is written as "created and verified by <who>", never as "documented". When the implementer cannot do it inside the change, the criterion names who does it after the merge.
-   `forgejo-issue-implement` reads the verifier from two fixed markers. A criterion with neither marker is checked by the implementer, who ticks it; a step that lives on a host never goes without one. `verified by <who>` marks a check someone else does before the merge. `after merge` marks a step done afterwards and names who does it. The implementer finishes the issue on its own only when no criterion says `verified by <who>`; `after merge` criteria do not block.
-7. **How to Test** *(free text)* — "How can this be verified once implemented?"
-   Split the steps by who runs them (implementer or Jan), never by before or after the merge. Every test, live ones included, passes before the merge, because a fix after the merge needs another PR.
-8. **Hermes** *(single select)* — `Assign to hermes-agent` (Hermes implements it and opens the PR without asking) / `Leave for Claude`
-9. **Ready** *(single select)* — only when the issue is left for Claude. `Ready` (Claude can start right away) / `Blocked` (an answer, a decision or another issue is still open; ask what, in one or two sentences)
+   Which section an item goes to and how its verifier is marked is defined in `references/issue-format.md`.
+8. **How to Test** *(free text)* — "How can this be verified once implemented?"
+   Split the steps by who runs them (implementer or Jan). Every test, live ones included, passes before the merge, because a fix after the merge needs another PR. A check that can only run after the merge is an item under `## After merge`, not a test step.
+9. **Hermes** *(single select)* — `Assign to hermes-agent` (Hermes implements it and opens the PR without asking) / `Leave for Claude`
+10. **Ready** *(single select)* — only when the issue is left for Claude. `Ready` (Claude can start right away) / `Blocked` (an answer, a decision or another issue is still open; ask what, in one or two sentences)
 
-**The Ready field (#9) is mandatory for every issue left for Claude.** `Blocked` sets the `blocked` label and posts what is open as a comment; `Ready` sets no label. Nothing goes into the body. An issue assigned to hermes-agent is never blocked: the assignment already means "start now", and an issue Hermes cannot start right away is not assigned to it. To hand an existing blocked issue to Hermes later, remove `blocked` first, then assign it.
+**The Ready field (#10) is mandatory for every issue left for Claude.** `Blocked` sets the `blocked` label and posts what is open as a comment; `Ready` sets no label. Nothing goes into the body. An issue assigned to hermes-agent is never blocked: the assignment already means "start now", and an issue Hermes cannot start right away is not assigned to it. To hand an existing blocked issue to Hermes later, remove `blocked` first, then assign it.
 
-Offer `Assign to hermes-agent` only when every check below passes. Otherwise skip #8, leave the issue for Claude, and say in one line which check failed.
+Offer `Assign to hermes-agent` only when every check below passes. Otherwise skip #9, leave the issue for Claude, and say in one line which check failed.
 
 - **Clear:** the issue has no open question, and the Requirement field is `None` or a reference to an existing ID (a `New:` requirement needs Jan). Hermes can ask for feedback, but an issue that depends on it is not ready.
 - **Testable by Hermes:** every acceptance criterion has a check Hermes can run unattended in its worktree, such as a command, a test, an exit code or an HTTP status, and "How to Test" is a list of such commands. A database or an external service is fine when it can be mocked. A browser, a visual check, a human review, or anything that only exists on a host (a cron job, a proxy route, an `.env` entry, a restart) fails this. Special infrastructure counts as host state.
+- **No preconditions:** the Preconditions field is `None`. A step Jan has to do first means Hermes cannot start right away.
 - **Agent files:** no acceptance criterion requires editing `CLAUDE.md`, `AGENTS.md` or anything under `.claude/`. Hermes is not allowed to touch them, and without this check it ships the PR with the criterion open. When the change needs such an edit, drop that point from the criteria and tell Jan it gets done at merge time.
 
 The number of files, new dependencies and the like do not matter. A change to Hermes' own scripts or prompts is allowed too: it happens in a worktree and only takes effect after the merge, which needs two approvals.
@@ -81,7 +82,7 @@ When a check fails on a criterion Jan wants to keep for Hermes, name it and let 
 
 ### 5. Map Answers to Label IDs
 
-Match the IssueType and Severity answers to numeric label IDs from step 2, and add the ID of `blocked` when field #9 is `Blocked`.
+Match the IssueType and Severity answers to numeric label IDs from step 2, and add the ID of `blocked` when field #10 is `Blocked`.
 
 - If a matching label exists → use its numeric ID
 - If no matching label exists → skip it (do not invent label names or IDs)
@@ -101,7 +102,7 @@ Before the preview, hand the drafted issue to a subagent on a model other than t
 
 Write the draft body to a scratchpad file and give the subagent that path plus the repository and the files the issue names. Give it the draft, not your reasoning or your conclusion, so it forms its own view. Tell it to stay read-only, to read the Constraints in `docs/project.md` when the file exists, to check the issue's claims against the code, and to report what is wrong, unclear, unverifiable or too large, each with a concrete failure scenario and the file behind it, ranked by severity, with unverified claims marked. It also names criteria that can be dropped because they cost more than they protect in this project.
 
-In the same turn, run the `forgejo-issue-review` skill on the draft; skipping this step skips both reviews. It asks a different question: what a maintainer would complain about in the straightforward implementation, such as content hard-coded in source or an existing mechanism the ticket ignores. The two reviews overlap little. Show Jan its findings and let him pick which become acceptance criteria; the default is none. You write the picked ones into the draft, the skill never edits it. Its last line is a model and effort proposal; carry it into the preview.
+In the same turn, run the `forgejo-issue-review` skill on the draft; skipping this step skips both reviews. It asks a different question: what a maintainer would complain about in the straightforward implementation, such as content hard-coded in source or an existing mechanism the ticket ignores. The two reviews overlap little. Show Jan its findings and let him pick which become acceptance criteria or preconditions; the default is none. You write the picked ones into the draft, the skill never edits it. Its last line is a model and effort proposal; carry it into the preview.
 
 Weigh the findings yourself: fold in a finding only when it is valid and worth its cost under the project's constraints, apply the proposed drops you agree with, and say in the preview in one line which findings you took and which you did not. Several drafts created together go to one subagent.
 
@@ -113,7 +114,7 @@ Before calling `create_issue`, show the user a preview of the issue:
 
 ```
 **Title:** {derived title}
-**Labels:** {IssueType}, {Severity}, {blocked, if field #9 is Blocked}
+**Labels:** {IssueType}, {Severity}, {blocked, if field #10 is Blocked}
 **Model / Effort:** {model} / {effort} (proposed by the review)
 **Assignee:** {hermes-agent | none}
 **Body:**
@@ -122,11 +123,13 @@ Before calling `create_issue`, show the user a preview of the issue:
 
 Ask: "Does this look right? Shall I create the issue?" Jan may change the model or the effort here.
 
+Before every preview, run the Hermes checks of step 4 again on the draft as it stands, since the review or a change Jan asks for can add a precondition. When one fails, drop the assignment, ask field #10 if it has no answer yet, and take the labels from that answer.
+
 Only proceed if the user confirms. If they want changes, update the relevant fields and re-show the preview.
 
 ### 8. Create the Issue
 
-Build the issue body using **exactly** this template — do not add extra sections like "Steps to Reproduce" or "Expected Behavior":
+Build the issue body using **exactly** this template — do not add extra sections like "Steps to Reproduce" or "Expected Behavior". The checklist sections follow `references/issue-format.md`.
 
 ```markdown
 ## Description
@@ -141,9 +144,17 @@ Build the issue body using **exactly** this template — do not add extra sectio
 
 {Requirement — omit this whole section if docs/requirements.md does not exist}
 
+## Preconditions
+
+{Preconditions — markdown checklist, one item per line: `- [ ] item`}
+
 ## Acceptance Criteria
 
 {AcceptanceCriteria — formatted as a markdown checklist, one item per line: `- [ ] item`}
+
+## After merge
+
+{post-merge checks — markdown checklist, each naming who does it}
 
 ## How to Test
 

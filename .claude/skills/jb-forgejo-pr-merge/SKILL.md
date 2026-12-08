@@ -153,7 +153,7 @@ shape, use it as is. Otherwise prefix it: the component is the top-level area of
 changed files (`git diff --name-only` of the PR; in dotfiles `.claude/` is `claude`), the
 emoji the type of the change. A PR title written from an issue title usually lacks both.
 
-Passing `delete_branch_after_merge=true` lets Forgejo delete the remote branch server-side. Forgejo also closes the PR and — if the PR body contains `closes #N` — automatically closes the linked issue.
+Passing `delete_branch_after_merge=true` lets Forgejo delete the remote branch server-side. Forgejo also closes the PR and, if the PR body carries a closing keyword for it, the linked issue.
 
 ### 7. Clean up local branch
 

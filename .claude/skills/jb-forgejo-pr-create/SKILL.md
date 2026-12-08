@@ -56,11 +56,11 @@ git remote show origin | grep "HEAD branch"
 get_issue_by_index(owner, repo, index=N)
 ```
 
-Use the issue title as the PR title and include `closes #N` in the body.
+Use the issue title as the PR title. Read `~/Projects/dotfiles/.claude/skills/jb-forgejo-issue-create/references/issue-format.md` and link the issue in the body as it defines. Note every `verified by <who>` criterion that is still unticked.
 
 **If not on a feature branch or no issue number in branch name:**
 
-Derive a title from the branch name or recent commits. Do not include `closes #N`.
+Derive a title from the branch name or recent commits. Do not link an issue.
 
 ### 5. Check for implementation deviations
 
@@ -121,10 +121,14 @@ PR body structure:
 
 <steps to verify the change works>
 
-closes #N   ← only if an issue is linked
+## Open for verification   ← only if a `verified by <who>` criterion is unticked
+
+- <criterion> (<who>)
+
+<issue link from step 4>   ← only if an issue is linked
 ```
 
-- Do **not** call `issue_state_change` manually — Forgejo closes the issue automatically on merge.
+- Do **not** call `issue_state_change`: the issue link from step 4 decides whether the merge closes the issue.
 
 ### 8. Show the PR link
 
