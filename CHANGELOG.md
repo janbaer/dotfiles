@@ -10,6 +10,8 @@ This file describes all changes in the project.
 - Park work in handoffs to pick up later, get the gist of long Forgejo issues, import ICS events with reminders, and give squash merges the commit format
 - Ask decisions through selection boxes, keep the "du", put the hostname into context, and cut wasted `ai` review rounds by sizing issues to the homelab
 - Pin newer archify, retro and mattpocock skills, run the CalDAV/CardDAV MCP from npm, and start Claude Code in the fullscreen TUI with code mode
+- Split Forgejo issue checks into Preconditions, Acceptance Criteria and After merge, so a setup step Jan has to do first is visible and stops the implementation before it starts, and a post-merge check keeps the issue open with `Refs #N`
+- Give the `ai` PR reviewer the project context and review rules of this repo, and limit the explicit commit go to pairing
 
 ## 2026-11-22
 ---
