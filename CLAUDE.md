@@ -19,4 +19,6 @@ Consequences when editing:
 
 Skills under `.claude/skills/` split by origin: Jan's own carry a `jb-` prefix on the folder and are tracked here, the external ones are git-ignored. Three scripts in `.claude/` set up a new machine: `install-skills.sh` for the external skills, `install-plugins.sh` for the plugins and `install-mcp-servers.sh` for the user-scope MCP servers. Each skips what is already installed, `--update` re-fetches. The prefix sits on the folder only, the `name` in the frontmatter stays unprefixed, so the slash commands keep their names. `.claude/rules/` is auto-loaded into every session and overrides default behavior; `.claude/knowledge-base/` holds Jan's coding preferences and is read on demand.
 
-The shell config lives in `.config/zsh/` (`ZDOTDIR=$HOME/.config/zsh`), not in a `~/.zshrc`. The repo has no build, lint, or test pipeline of its own — `.editorconfig`, `.prettierrc.yaml` and `rustfmt.toml` are only provided to `$HOME` for other projects.
+The shell config lives in `.config/zsh/` (`ZDOTDIR=$HOME/.config/zsh`), not in a `~/.zshrc`. The repo has no build, lint, or test pipeline of its own. `~/.editorconfig` comes from `nixos-config`, not from here; the `.editorconfig`, `.prettierrc.yaml` and `rustfmt.toml` in this repo are linked nowhere.
+
+`docs/project.md` and `.code-review.md` are the context and rules for the `ai` PR reviewer.

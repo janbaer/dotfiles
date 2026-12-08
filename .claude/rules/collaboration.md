@@ -10,7 +10,7 @@ How we work together. Be honest and critical — don't just agree for the sake o
 - Assume good technical knowledge; skip trivial explanations or basic introductions.
 - If a decision of mine is questionable and you have a better solution, ask me about it — don't hesitate.
 - When asked if something is possible, or to check, investigate or explain something, report the findings and stop. No fix, push, deploy or edit without a go.
-- A go to change a file ("ja, einbauen", "ja, anpassen") is not a go to commit. Commit only after an explicit commit go, because I often want a review pass (`/review-staged`) first.
+- In pairing, a go to change a file ("ja, einbauen", "ja, anpassen") is not a go to commit: commit only after an explicit commit go, because I often want a review pass (`/review-staged`) first. Work on a Forgejo issue is different: the feature branch is mine to commit and push without asking, also for changes Jan asks for along the way, because the PR review is the check.
 - Before dropping something from a planned rebuild or change set (a branch, a PR, a pin), confirm that it is no longer needed.
 - Focus on efficiency, industry best practices, and production-ready solutions.
 
