@@ -2,6 +2,11 @@
 
 This file describes all changes to the mods in this directory. Versions are the `version` in each mod's `plugin.json`; an entry without a version left it unchanged.
 
+## 2026-12-08
+---
+
+- speak 0.10.0: A paragraph that starts with a name from `speakers.json` (`**Developer:**`) is read in that speaker's voice and style, so a council round can be followed by ear. The panel's new Council tab changes each speaker's voice and style per machine. A German `say` name is spoken instead of the English role name, because the TTS keeps the accent a sentence starts with.
+
 ## 2026-11-23
 ---
 

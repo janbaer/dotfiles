@@ -1,0 +1,7 @@
+{
+  "Developer": { "voice": "Pulcherrima", "style": "normal", "say": "Entwickler" },
+  "Security": { "voice": "Enceladus", "style": "ruhig", "say": "Sicherheit" },
+  "Operations": { "voice": "Sadachbia", "style": "schnell", "say": "Betrieb" },
+  "Prioritizer": { "voice": "Aoede", "style": "variabel", "say": "Priorisierer" },
+  "Challenger": { "voice": "Sadaltager", "style": "variabel", "say": "Widersprecher" }
+}

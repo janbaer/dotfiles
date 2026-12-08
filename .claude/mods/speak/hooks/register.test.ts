@@ -6,6 +6,13 @@ declare const setTimeout: (callback: (value?: unknown) => void, ms: number) => u
 const TURN = { durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' } as const
 const RUN = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
 
+const spoken = (text: string, voice = 'Kore', instructions = '') => [voice, instructions, text].join('\x1f')
+
+const fields = (input?: string) => {
+  const [voice, instructions, text] = (input ?? '').split('\x1f')
+  return { voice, instructions, text }
+}
+
 const signal = <T>() => {
   let resolve!: (value: T) => void
   const promise = new Promise<T>(r => (resolve = r))
@@ -40,8 +47,8 @@ test('speaks a finished answer only in auto mode, with the chosen voice', async 
   await new Promise(done => setTimeout(done, 50))
 
   expect(spawns).toHaveLength(1)
-  expect(argv[2]).toBe('Charon')
-  expect(input).toBe('Zweite Antwort.')
+  expect(argv).toEqual(['bash', expect.stringContaining('speak.sh'), ''])
+  expect(input).toBe(spoken('Zweite Antwort.', 'Charon'))
   expect(status.at(-1)).toBe('Claude Sprachmodus: auto · Männlich (Charon)')
 })
 
@@ -115,7 +122,7 @@ test('the play button reads the last answer and turns into stop', async ($, on) 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'play' })
 
-  expect(await started.promise).toBe('Hallo Welt.')
+  expect(await started.promise).toBe(spoken('Hallo Welt.'))
   expect((await ui.find({ key: 'play' }))?.text).toBe('■ Stop')
   const stopped = ui.press({ key: 'play' })
   release.resolve()
@@ -170,13 +177,13 @@ test('the option is switched from the pane and with /speak panel auto', async ($
 })
 
 test('the chosen style goes to the script as instructions, normal sends none', async ($, on) => {
-  const argvs: (readonly string[])[] = []
+  const inputs: (string | undefined)[] = []
   mock.store(on)
   mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
   on('ui.status', () => ({ value: undefined }))
   on('turn.complete', (_, e) => ({ text: e.answer }))
   on('process.spawn', async function* (_, e) {
-    argvs.push(e.argv)
+    inputs.push(e.input)
     return { value: { code: 0, signal: null } }
   })
 
@@ -189,7 +196,7 @@ test('the chosen style goes to the script as instructions, normal sends none', a
   await ui.press({ key: 'play' })
   await new Promise(done => setTimeout(done, 50))
 
-  expect(argvs.map(argv => argv.at(-1))).toEqual([
+  expect(inputs.map(input => fields(input).instructions)).toEqual([
     '',
     'Sprich ruhig, gelassen und in angenehm langsamem Tempo.',
     expect.stringContaining('Passe Tonfall und Tempo dem Inhalt an'),
@@ -201,7 +208,7 @@ test('the target language goes to the script as a language code, auto sends none
   const argvs: (readonly string[])[] = []
   const status: (string | undefined)[] = []
   mock.store(on)
-  mock.env(on, { OPENROUTER_TTS_API_KEY: '[REDACTED:OPENROUTER_TTS_API_KEY]' })
+  mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
   on('ui.status', (_, e) => {
     status.push(e.text)
     return { value: undefined }
@@ -224,7 +231,7 @@ test('the target language goes to the script as a language code, auto sends none
   await $.command.run({ ...RUN, command: 'speak', args: '' })
   await new Promise(done => setTimeout(done, 50))
 
-  expect(argvs.map(argv => argv[3])).toEqual(['de-DE', ''])
+  expect(argvs.map(argv => argv[2])).toEqual(['de-DE', ''])
 })
 
 test('/speak style cycles through the styles and shows it in the status', async ($, on) => {
@@ -244,7 +251,7 @@ test('/speak style cycles through the styles and shows it in the status', async 
 })
 
 test('the arrows step through a list, wrap around, and the voice reaches the script', async ($, on) => {
-  const argvs: (readonly string[])[] = []
+  const inputs: (string | undefined)[] = []
   const status: (string | undefined)[] = []
   mock.store(on)
   mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
@@ -254,7 +261,7 @@ test('the arrows step through a list, wrap around, and the voice reaches the scr
   })
   on('turn.complete', (_, e) => ({ text: e.answer }))
   on('process.spawn', async function* (_, e) {
-    argvs.push(e.argv)
+    inputs.push(e.input)
     return { value: { code: 0, signal: null } }
   })
 
@@ -269,7 +276,7 @@ test('the arrows step through a list, wrap around, and the voice reaches the scr
 
   await ui.press({ key: 'play' })
   await new Promise(done => setTimeout(done, 50))
-  expect(argvs[0]?.[2]).toBe('Zephyr')
+  expect(inputs[0]).toBe(spoken('Hallo.', 'Zephyr'))
   await ui.unmount()
 })
 
@@ -290,8 +297,7 @@ test('the sample button speaks a fixed sentence with the active voice and stops 
   await ui.press({ key: 'voice-sample' })
   const { argv, input } = await started.promise
 
-  expect(argv[2]).toBe('Charon')
-  expect(input).toContain('Hallo, so klinge ich.')
+  expect(input).toContain(spoken('Hallo, so klinge ich.', 'Charon'))
   expect((await ui.find({ key: 'voice-sample' }))?.text).toBe('■')
 
   const stopped = ui.press({ key: 'voice-sample' })
@@ -302,13 +308,13 @@ test('the sample button speaks a fixed sentence with the active voice and stops 
 })
 
 test('switching the voice while a sample plays restarts the sample with the new voice', async ($, on) => {
-  const argvs: (readonly string[])[] = []
+  const inputs: (string | undefined)[] = []
   const release = signal<void>()
   mock.store(on)
   mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
   on('ui.status', () => ({ value: undefined }))
   on('process.spawn', async function* (_, e) {
-    argvs.push(e.argv)
+    inputs.push(e.input)
     await release.promise
     return { value: { code: 0, signal: null } }
   })
@@ -319,7 +325,7 @@ test('switching the voice while a sample plays restarts the sample with the new 
   await ui.press({ key: 'voice-male' })
   await new Promise(done => setTimeout(done, 50))
 
-  expect(argvs.map(argv => argv[2])).toEqual(['Kore', 'Laomedeia', 'Charon'])
+  expect(inputs.map(input => fields(input).voice)).toEqual(['Kore', 'Laomedeia', 'Charon'])
   expect((await ui.find({ key: 'voice-sample' }))?.text).toBe('■')
   release.resolve()
   await new Promise(done => setTimeout(done, 50))
@@ -415,11 +421,11 @@ test('in auto mode a follow-up answer waits for the one being spoken', async ($,
   await new Promise(done => setTimeout(done, 50))
   await $.turn.complete({ ...TURN, answer: 'Kurz' })
   await new Promise(done => setTimeout(done, 50))
-  expect(inputs).toEqual(['Lange Antwort.'])
+  expect(inputs).toEqual([spoken('Lange Antwort.')])
 
   first.resolve()
   await new Promise(done => setTimeout(done, 50))
-  expect(inputs).toEqual(['Lange Antwort.', 'Kurz.'])
+  expect(inputs).toEqual([spoken('Lange Antwort.'), spoken('Kurz.')])
 })
 
 test('a prompt the person did not type does not cut the answer being spoken', async ($, on) => {
@@ -445,7 +451,7 @@ test('a prompt the person did not type does not cut the answer being spoken', as
   await $.prompt.submit({ text: 'Nachricht vom Agenten', isMeta: true })
   await $.turn.complete({ ...TURN, answer: 'Kurz' })
   await new Promise(done => setTimeout(done, 50))
-  expect(inputs).toEqual(['Lange Antwort.'])
+  expect(inputs).toEqual([spoken('Lange Antwort.')])
   expect(killed).toBe(false)
 })
 
@@ -472,12 +478,13 @@ test('an auto answer waits for a manual replay instead of cutting it', async ($,
   await wait()
   await $.turn.complete({ ...TURN, answer: 'Dritte' })
   await wait()
-  expect(events).toEqual(['start Erste.', 'start Erste.'])
+  expect(events).toEqual([`start ${spoken('Erste.')}`, `start ${spoken('Erste.')}`])
 
   gates[0]?.resolve()
   gates[1]?.resolve()
   await wait()
-  expect(events).toEqual(['start Erste.', 'start Erste.', 'end Erste.', 'end Erste.', 'start Dritte.', 'end Dritte.'])
+  const [erste, dritte] = [spoken('Erste.'), spoken('Dritte.')]
+  expect(events).toEqual([`start ${erste}`, `start ${erste}`, `end ${erste}`, `end ${erste}`, `start ${dritte}`, `end ${dritte}`])
 })
 
 test('a setting changed in another session reaches the pane and the status line', async ($, on) => {
@@ -509,4 +516,186 @@ test('a setting changed in another session reaches the pane and the status line'
   expect(status.at(-1)).toBe('Claude Sprachmodus: auto · Weiblich (Kore)')
   expect((await ui.find({ key: 'auto' }))?.text).toMatch(/^●/)
   await ui.unmount()
+})
+
+test('a speaker is read in its own voice and style, an unknown voice falls back to the chosen one', async ($, on) => {
+  const started = signal<string | undefined>()
+  mock.store(on)
+  mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
+  on('fs.read', () => ({
+    value: JSON.stringify({
+      Developer: { voice: 'Nirgendwo', style: 'ruhig' },
+      Security: { voice: 'Puck', style: 'unbekannt' },
+    }),
+  }))
+  on('command.register', () => ({ value: { command: 'speak' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.status', () => ({ value: undefined }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  on('process.spawn', async function* (_, e) {
+    started.resolve(e.input)
+    return { value: { code: 0, signal: null } }
+  })
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.turn.complete({ ...TURN, answer: '**Developer:** Ja.\n\n- **Security:** Nein.\n\n**Ziel:** Frieden.' })
+  await $.command.run({ ...RUN, command: 'speak', args: '' })
+  const input = await started.promise
+  await new Promise(done => setTimeout(done, 50))
+
+  expect(input).toBe(
+    [
+      spoken('Developer: Ja.', 'Kore', 'Sprich ruhig, gelassen und in angenehm langsamem Tempo.'),
+      spoken('Security: Nein.', 'Puck'),
+      spoken('Ziel: Frieden.'),
+    ].join('\n'),
+  )
+})
+
+test('an inherited object key is not taken for a style, the speaker gets the chosen one', async ($, on) => {
+  const started = signal<string | undefined>()
+  mock.store(on, { style: 'ruhig' })
+  mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
+  on('fs.read', () => ({ value: JSON.stringify({ Developer: { voice: 'Leda', style: 'constructor' } }) }))
+  on('command.register', () => ({ value: { command: 'speak' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.status', () => ({ value: undefined }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  on('process.spawn', async function* (_, e) {
+    started.resolve(e.input)
+    return { value: { code: 0, signal: null } }
+  })
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.turn.complete({ ...TURN, answer: '**Developer:** Ja.' })
+  await $.command.run({ ...RUN, command: 'speak', args: '' })
+
+  expect(await started.promise).toBe(spoken('Developer: Ja.', 'Leda', 'Sprich ruhig, gelassen und in angenehm langsamem Tempo.'))
+  await new Promise(done => setTimeout(done, 50))
+})
+
+test('a speaker is announced by its say name unless the language is English', async ($, on) => {
+  const inputs: (string | undefined)[] = []
+  mock.store(on)
+  mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
+  on('fs.read', () => ({ value: JSON.stringify({ Developer: { voice: 'Leda', style: 'normal', say: 'Entwickler' } }) }))
+  on('command.register', () => ({ value: { command: 'speak' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.status', () => ({ value: undefined }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  on('process.spawn', async function* (_, e) {
+    inputs.push(e.input)
+    return { value: { code: 0, signal: null } }
+  })
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.turn.complete({ ...TURN, answer: '**Developer:** Ja.' })
+  for (const args of ['', 'language', '', 'language', '']) {
+    await $.command.run({ ...RUN, command: 'speak', args })
+    await new Promise(done => setTimeout(done, 50))
+  }
+
+  expect(inputs).toEqual([spoken('Entwickler: Ja.', 'Leda'), spoken('Entwickler: Ja.', 'Leda'), spoken('Developer: Ja.', 'Leda')])
+})
+
+test('a speaker changed in the panel is stored, survives a new session and is used on the next play', async ($, on) => {
+  const started = signal<string | undefined>()
+  const store: Record<string, unknown> = {}
+  on('store.get', (_, e) => ({ value: store[e.key] }))
+  on('store.set', (_, e) => {
+    store[e.key] = e.value
+    return { value: undefined }
+  })
+  mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
+  on('fs.read', () => ({
+    value: JSON.stringify({
+      Developer: { voice: 'Leda', style: 'normal' },
+      Security: { voice: 'Charon', style: 'ruhig' },
+    }),
+  }))
+  on('command.register', () => ({ value: { command: 'speak' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.status', () => ({ value: undefined }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  on('process.spawn', async function* (_, e) {
+    started.resolve(e.input)
+    return { value: { code: 0, signal: null } }
+  })
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-council' })
+  await ui.press({ key: 'speaker-Security-voice-next' })
+  await ui.press({ key: 'speaker-Security-style-next' })
+  await ui.unmount()
+
+  expect(store['speaker.Security.voice']).toBe('Enceladus')
+  expect(store['speaker.Security.style']).toBe('schnell')
+  expect(store['speaker.Developer.voice']).toBeUndefined()
+  expect(store.speakers).toBeUndefined()
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.turn.complete({ ...TURN, answer: '**Developer:** Eins.\n\n**Security:** Zwei.' })
+  await $.command.run({ ...RUN, command: 'speak', args: '' })
+  const input = await started.promise
+  await new Promise(done => setTimeout(done, 50))
+
+  expect(input).toBe(
+    [spoken('Developer: Eins.', 'Leda'), spoken('Security: Zwei.', 'Enceladus', 'Sprich zügig und sachlich, in schnellem Tempo.')].join('\n'),
+  )
+})
+
+test('the speaker sample plays the sample sentence in the speaker voice and style', async ($, on) => {
+  const started = signal<string | undefined>()
+  mock.store(on)
+  mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
+  on('fs.read', () => ({ value: JSON.stringify({ Security: { voice: 'Charon', style: 'ruhig' } }) }))
+  on('command.register', () => ({ value: { command: 'speak' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.status', () => ({ value: undefined }))
+  on('process.spawn', async function* (_, e) {
+    started.resolve(e.input)
+    return { value: { code: 0, signal: null } }
+  })
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-council' })
+  await ui.press({ key: 'speaker-Security-sample' })
+
+  expect(await started.promise).toContain(spoken('Hallo, so klinge ich.', 'Charon', 'Sprich ruhig, gelassen und in angenehm langsamem Tempo.'))
+  await new Promise(done => setTimeout(done, 50))
+  await ui.unmount()
+})
+
+test('two overlapping speaker edits both survive in the store', async ($, on) => {
+  const store: Record<string, unknown> = {}
+  on('store.get', (_, e) => ({ value: store[e.key] }))
+  on('store.set', (_, e) => {
+    store[e.key] = e.value
+    return { value: undefined }
+  })
+  on('fs.read', () => ({
+    value: JSON.stringify({
+      Developer: { voice: 'Leda', style: 'normal' },
+      Security: { voice: 'Charon', style: 'ruhig' },
+    }),
+  }))
+  on('command.register', () => ({ value: { command: 'speak' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.status', () => ({ value: undefined }))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-council' })
+  await Promise.all([
+    ui.press({ key: 'speaker-Security-voice-next' }),
+    ui.press({ key: 'speaker-Developer-style-next' }),
+    ui.press({ key: 'speaker-Security-style-next' }),
+  ])
+  await ui.unmount()
+
+  expect(store['speaker.Security.voice']).toBe('Enceladus')
+  expect(store['speaker.Developer.style']).toBe('ruhig')
+  expect(store['speaker.Security.style']).toBe('schnell')
 })

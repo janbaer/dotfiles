@@ -13,35 +13,69 @@ const line = (text: string) => {
   return plain && !/[.!?:;,]$/.test(plain) ? `${plain}.` : plain
 }
 
-export const toSpeech = (markdown: string) => {
-  const parts: string[] = []
+export type Segment = { speaker?: string; text: string }
+
+const escape = (name: string) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+export const toSpeech = (markdown: string, speakers: Record<string, string> = {}): Segment[] => {
+  const names = Object.keys(speakers)
+  const marker = names.length
+    ? new RegExp(`^\\s*(?:[-*+]\\s+)?\\*\\*(${names.map(escape).join('|')}):\\*\\*`)
+    : null
+  const segments: Segment[] = []
+  let speaker: string | undefined
   let isInCode = false
   let isInTable = false
 
+  const add = (text: string) => {
+    const last = segments.at(-1)
+    if (last && last.speaker === speaker) last.text += ` ${text}`
+    else segments.push({ speaker, text })
+  }
+
   for (const raw of markdown.split('\n')) {
     if (/^\s*(```|~~~)/.test(raw)) {
-      if (!isInCode) parts.push('Codeblock ausgelassen.')
+      speaker = undefined
+      if (!isInCode) add('Codeblock ausgelassen.')
       isInCode = !isInCode
       continue
     }
     if (isInCode) continue
 
     if (/^\s*\|/.test(raw)) {
-      if (!isInTable) parts.push('Tabelle ausgelassen.')
+      speaker = undefined
+      if (!isInTable) add('Tabelle ausgelassen.')
       isInTable = true
       continue
     }
     isInTable = false
 
-    if (/^\s*(---+|\*\*\*+)\s*$/.test(raw)) continue
-    const text = line(raw)
-    if (text) parts.push(text)
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(raw)) {
+      speaker = undefined
+      continue
+    }
+    if (!raw.trim() || /^\s*(#{1,6}\s|[-*+]\s|\d+\.\s)/.test(raw)) speaker = undefined
+    const name = marker?.exec(raw)?.[1]
+    if (name) speaker = name
+    const text = line(name ? raw.replace(`${name}:`, () => `${speakers[name]}:`) : raw)
+    if (text) add(text)
   }
 
-  const speech = parts.join(' ')
-  return speech.length > MAX_CHARS
-    ? `${speech.slice(0, cutAt(speech))} Der Rest ist gekürzt.`
-    : speech
+  const speech = segments.map(({ text }) => text).join(' ')
+  if (speech.length <= MAX_CHARS) return segments
+
+  const limit = cutAt(speech)
+  const kept: Segment[] = []
+  let used = 0
+  for (const segment of segments) {
+    if (used >= limit) break
+    kept.push({ ...segment, text: segment.text.slice(0, limit - used) })
+    used += segment.text.length + 1
+  }
+  const last = kept[kept.length - 1] as Segment
+  last.text += ' Der Rest ist gekürzt.'
+
+  return kept
 }
 
 const cutAt = (text: string) => {
@@ -62,16 +96,14 @@ const wrap = (sentence: string) => {
   return pieces
 }
 
-export const toChunks = (speech: string) => {
-  const [first, ...rest] = speech
+const pack = (text: string, isFirst: boolean) => {
+  const sentences = text
     .split(/(?<=[.!?])\s+/)
     .filter(Boolean)
     .flatMap(wrap)
-  if (first === undefined) return []
-
-  const chunks = [first]
+  const chunks = isFirst ? sentences.splice(0, 1) : []
   let current = ''
-  for (const sentence of rest) {
+  for (const sentence of sentences) {
     if (current && current.length + sentence.length + 1 > MAX_CHUNK) {
       chunks.push(current)
       current = ''
@@ -82,3 +114,6 @@ export const toChunks = (speech: string) => {
 
   return chunks
 }
+
+export const toChunks = (segments: Segment[]): Segment[] =>
+  segments.flatMap(({ speaker, text }, i) => pack(text, i === 0).map(chunk => ({ speaker, text: chunk })))
