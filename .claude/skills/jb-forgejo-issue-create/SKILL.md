@@ -161,16 +161,6 @@ Build the issue body using **exactly** this template — do not add extra sectio
 {HowToTest}
 ```
 
-Then create:
-
-```
-create_issue(
-  owner, repo,
-  title="{concise title derived from Description}",
-  body="<body from template above>"
-)
-```
-
 The model and effort proposal from step 6, as confirmed in step 7, becomes two labels: `model/<value>` and `effort/<value>`. The values come from `~/Projects/dotfiles/.claude/mods/model-router/criteria.json` (`model.criteria`, `effort.criteria`) and are not listed here. These two groups are exempt from step 5's skip rule: create a missing one with `create_repo_label` and `exclusive=true`, so an issue carries at most one value per group. A label that already exists but shows `exclusive: false` in the step 2 listing is set exclusive with `edit_repo_label` before it is used. When Jan skipped the review, there is no proposal: leave out the preview line and both labels.
 
 | Group | Color | Description |
@@ -178,11 +168,16 @@ The model and effort proposal from step 6, as confirmed in step 7, becomes two l
 | `model/` | `#5319e7` | Model forgejo-issue-implement runs the implementation on |
 | `effort/` | `#fbca04` | Effort forgejo-issue-implement runs the implementation with |
 
-`create_issue` takes neither labels nor an assignee, so set both afterwards on the new issue number:
+Create missing labels first, then the issue with all labels in one call. The assignee is set afterwards on the new issue number:
 
 ```
 create_repo_label(owner, repo, name="model/<value>", color, description, exclusive=true)   # only if missing, same for effort/
-add_issue_labels(owner, repo, index=N, labels="<comma-separated IDs from step 5, including model/ and effort/>")
+create_issue(
+  owner, repo,
+  title="{concise title derived from Description}",
+  body="<body from template above>",
+  labels="<comma-separated IDs from step 5, including model/ and effort/>"
+)
 create_issue_comment(owner, repo, index=N, body="Blocked: <what is open>")   # only if Blocked
 update_issue(owner, repo, index=N, assignee="hermes-agent")   # only if assigned to Hermes
 ```
@@ -209,7 +204,6 @@ Do NOT start implementing unless the user explicitly selects Yes.
 |------|----------|
 | `create_issue` | Create the new issue |
 | `list_repo_labels` | Discover label names and IDs |
-| `add_issue_labels` | Apply labels after creation |
 | `create_repo_label` | Create a missing `model/` or `effort/` label |
 | `edit_repo_label` | Make an existing `model/` or `effort/` label exclusive |
 | `create_issue_comment` | Say what blocks a `blocked` issue |
