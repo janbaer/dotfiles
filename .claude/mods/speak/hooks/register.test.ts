@@ -699,3 +699,33 @@ test('two overlapping speaker edits both survive in the store', async ($, on) =>
   expect(store['speaker.Developer.style']).toBe('ruhig')
   expect(store['speaker.Security.style']).toBe('schnell')
 })
+
+test('the council tab reads only the last answer, the voice tab reads all of them', async ($, on) => {
+  const inputs: (string | undefined)[] = []
+  mock.store(on)
+  mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
+  on('fs.read', () => ({ value: JSON.stringify({ Developer: { voice: 'Puck' } }) }))
+  on('command.register', () => ({ value: { command: 'speak' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('ui.status', () => ({ value: undefined }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  on('process.spawn', async function* (_, e) {
+    inputs.push(e.input)
+    return { value: { code: 0, signal: null } }
+  })
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await $.turn.complete({ ...TURN, answer: 'Warte auf Security.' })
+  await $.turn.complete({ ...TURN, answer: '**Developer:** Ja.' })
+
+  await $.command.run({ ...RUN, command: 'speak', args: '' })
+  await new Promise(done => setTimeout(done, 50))
+  expect(inputs.at(-1)).toBe([spoken('Warte auf Security.'), spoken('Developer: Ja.', 'Puck')].join('\n'))
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-council' })
+  await $.command.run({ ...RUN, command: 'speak', args: '' })
+  await new Promise(done => setTimeout(done, 50))
+  expect(inputs.at(-1)).toBe(spoken('Developer: Ja.', 'Puck'))
+  await ui.unmount()
+})

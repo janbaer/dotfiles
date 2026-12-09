@@ -2,6 +2,11 @@
 
 This file describes all changes to the mods in this directory. Versions are the `version` in each mod's `plugin.json`; an entry without a version left it unchanged.
 
+## 2026-12-09
+---
+
+- speak 0.10.1: In the Council tab, `▶ Vorlesen` and `/speak` read only the last answer, so the interim messages of a round are not read aloud. The Vorlesen tab still reads every answer since the last prompt.
+
 ## 2026-12-08
 ---
 

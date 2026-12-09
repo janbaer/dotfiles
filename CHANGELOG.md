@@ -7,6 +7,7 @@ This file describes all changes in the project.
 
 - Fetch the issue on every `forgejo-issue-implement` run, so its `model/` and `effort/` labels also apply when it runs right after the issue was created
 - Run sessions without the experimental code mode again
+- Have council roles answer in the first person, so the read-aloud voices do not say "he recommends", and read only the last answer in the Council tab of the `speak` mod
 
 ## 2026-12-08
 ---

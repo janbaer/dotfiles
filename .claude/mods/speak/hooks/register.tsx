@@ -210,6 +210,8 @@ async function playOnce($: Engine, playback: Playback, config: Record<string, Sp
   }
 }
 
+const isCouncilTab = (current: View) => Object.keys(current.speakers).length > 0 && current.tab === 'council'
+
 export const register: Register = on => {
   let answers: string[] = []
   let isFresh = true
@@ -217,7 +219,7 @@ export const register: Register = on => {
   let config: Record<string, Speaker> = {}
   const playback: Playback = { child: null, generation: 0, queue: [], active: 0 }
   let refresh: { cancel: () => void } | null = null
-  const lastAnswer = () => answers.join('\n\n')
+  const lastAnswer = (isCouncil: boolean) => (isCouncil ? answers.slice(-1) : answers).join('\n\n')
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)
@@ -293,7 +295,7 @@ export const register: Register = on => {
       return { text: isPlaced ? 'Panel geöffnet.' : 'Das Panel findet gerade keinen Platz.' }
     }
     if (arg) return { text: `Unbekannt: ${arg}. Erlaubt: /speak [auto|voice|style|language|stop|panel [auto]]` }
-    const text = lastAnswer()
+    const text = lastAnswer(isCouncilTab(await read($, view)))
     if (!text) return { text: 'Noch keine Antwort zum Vorlesen.' }
 
     void speak($, playback, config, text)
@@ -306,7 +308,7 @@ export const register: Register = on => {
 
     const play = () => {
       if (current.isPlaying) return stop($, playback)
-      const text = lastAnswer()
+      const text = lastAnswer(isCouncil)
       if (!text) {
         $.ui.toast('Noch keine Antwort zum Vorlesen')
         return
@@ -328,8 +330,8 @@ export const register: Register = on => {
       if (isSampling(name)) void speak($, playback, config, SAMPLE, sampleOf(name, speaker))
     }
 
+    const isCouncil = isCouncilTab(current)
     const hasSpeakers = Object.keys(current.speakers).length > 0
-    const isCouncil = hasSpeakers && current.tab === 'council'
 
     const option = (isOn: boolean, label: string) => `${isOn ? '●' : '○'} ${label}`
 
