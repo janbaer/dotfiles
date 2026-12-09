@@ -68,7 +68,7 @@ One paragraph per role, in this order, each starting with its marker:
 **Challenger:** ...
 ```
 
-Pass each answer on as given, shortened only when it ran long. No tables, no lists: the answer is read aloud. If a preference was held back in step 3, name it after the roles in one sentence. End with a plain question for Jan's position, not an `AskUserQuestion`, and wait.
+Pass each answer on as given, in the first person the role spoke it in, shortened only when it ran long. Never rewrite it into "he recommends". No tables, no lists: the answer is read aloud. If a preference was held back in step 3, name it after the roles in one sentence. End with a plain question for Jan's position, not an `AskUserQuestion`, and wait.
 
 ## 6. Round 2
 
