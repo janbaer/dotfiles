@@ -111,9 +111,9 @@ Run the rounds below until a stop condition is hit. One round ends in at most on
 
 ### L1. Take the latest `ai` review
 
-The `ai` review with the highest `id` is this round's review; remember its `id`. Assess it and its inline comments as in step 4, together with any human comments added since the previous round. Earlier `ai` reviews are settled: the latest one already reports on them in its "Previous Findings" section.
+The `ai` review with the highest `id` is this round's review; remember its `id` and `n`, the number of reviews on the PR so far (all users, dismissed and stale ones included). Assess it and its inline comments as in step 4, together with any human comments added since the previous round. Earlier `ai` reviews are settled: the latest one already reports on them in its "Previous Findings" section.
 
-Check first whether a comment by `ai` starting with `**Review limit reached**` was created after this review's `submitted_at` (`list_issue_comments`). If so, stop and tell Jan in one line that the round limit is reached and the PR is his now. Do not push and do not send an ntfy; the workflow already notified him.
+Check first whether a comment by `ai` starting with `**Review limit reached**` was created after this review's `submitted_at` (`list_issue_comments` with `since` set to that time). If so, stop and tell Jan in one line that the round limit is reached and the PR is his now. Do not push and do not send an ntfy; the workflow already notified him.
 
 ### L2. On approval, hand over to Jan
 
@@ -121,10 +121,12 @@ If its state is `APPROVED`, send an ntfy (`--title "PR approved by ai"`, body `#
 
 ### L3. Sort every finding
 
+First hold every "Required change" against the acceptance criteria of the issue the PR refers to (`get_issue_by_index`); a PR without `Refs #N` skips this check. A change that asks for more than a criterion does (a stricter check, more verification evidence, a case no criterion names) and is not a bug in what a criterion asks goes to **Decline**, whatever its validity or effort. The entry in "Deliberate decisions" cites the scope rule from the repository's `.code-review.md` and the criterion it goes beyond. Before the push or comment of L5, tell Jan in one line per point what is declined as out of scope; it becomes a fix only when he says so.
+
 | Bucket | What goes in | Action |
 |---|---|---|
 | **Fix** | (`✅ Valid` or `⚠️ Partially valid` with an obvious better fix) with effort XS or S | Fix it without asking |
-| **Decline** | Contradicts a decision already recorded in the issue or in the PR description's "Deliberate decisions", and the record already says why | Add or sharpen the entry in "Deliberate decisions" without asking |
+| **Decline** | Goes beyond the issue's acceptance criteria (see above), or contradicts a decision already recorded in the issue or in the PR description's "Deliberate decisions", and the record already says why | Add or sharpen the entry in "Deliberate decisions" without asking |
 | **Ask** | `❌ Questionable` where declining is not already backed by a recorded decision; effort M or L; anything that would overturn a decision from the issue; any point where you are unsure which bucket applies | Ask Jan |
 
 Jan wants to be asked only about the **Ask** bucket. Do not ask about fixes that are clearly right or about declines an existing decision already covers.
@@ -144,18 +146,20 @@ A commit Jan asks for while a review is running (a rename, a quick change) waits
 
 ### L6. Wait for the next review
 
-The workflow waits 60 s before it starts and the review takes about as long again, so a review lands two to three minutes after the PR opens or the push. Wait in the background (`sleep 150`, Bash with `run_in_background: true`), then look for an `ai` review with an `id` above the one from L1; on a PR that had no `ai` review yet, any `ai` review counts. If there is none, wait 90 s, then 150 s, then 210 s, and check again after each wait. After the fourth miss (about 10 minutes after the PR opened or the push), say in one line that no review arrived and stop.
+The workflow waits 60 s before it starts and the review takes about as long again, so a review lands two to three minutes after the PR opens or the push. Wait in the background (`sleep 150`, Bash with `run_in_background: true`), then look for an `ai` review with an `id` above the one from L1; on a PR that had no `ai` review yet, any `ai` review counts.
+
+Poll with `list_pull_reviews(limit=1, page=n+1)`, never with the full list: the API returns reviews oldest first, so an empty result means nothing new, and a full list costs thousands of tokens per poll. On a PR without any review yet, `n` starts at 0. Each hit is the next new review: count it into `n` and page on until the result is empty. Only an `ai` review with an `id` above the one from L1 ends the wait; a review by anyone else does not. If there is none, wait 90 s, then 150 s, then 210 s, and check again after each wait. After the fourth miss (about 10 minutes after the PR opened or the push), say in one line that no review arrived and stop.
 
 When a new review is there, go back to L1.
 
 ### L7. Wait for Jan's approval
 
-A PR needs both approvals, and Jan reviews in his own time. Wait in the background (`sleep 300`, Bash with `run_in_background: true`), then call `list_pull_reviews` and `list_issue_comments` and check, in this order:
+A PR needs both approvals, and Jan reviews in his own time. Wait in the background (`sleep 300`, Bash with `run_in_background: true`), then poll `list_issue_comments` with `since` set to the approved review's `submitted_at` and `list_pull_reviews(limit=1, page=n+1)` as in L6. If neither returns anything new, wait again. Otherwise check, in this order:
 
-1. A `**Review limit reached**` comment by `ai` newer than the approved review: stop as in L1.
+1. A `**Review limit reached**` comment by `ai`: stop as in L1.
 2. A review by user `jan` with state `REQUEST_CHANGES`: stop and say in one line that Jan requested changes. Jan's changes are his to give; do not start fixing on a hunch.
 3. An `ai` review with an `id` above the approved one (Jan pushed or commented, which starts a round): go back to L1.
-4. Both approvals are current: the latest review by `ai` is `APPROVED` and its `commit_id` equals the PR's head SHA (`get_pull_request_by_index`), the latest review by `jan` is `APPROVED`, and neither is `stale` or `dismissed`. Go to L8. An approval from only one of them never merges.
+4. Both approvals are current: the latest review by `ai` is `APPROVED` and its `commit_id` equals the PR's head SHA (`get_pull_request_by_index`, only now), the latest review by `jan` is `APPROVED`, and neither is `stale` or `dismissed`. Go to L8. An approval from only one of them never merges.
 
 Otherwise wait again. After 24 checks (about two hours), say in one line that Jan's approval is still missing and stop.
 
@@ -230,7 +234,8 @@ The goal of this comment is to respect the reviewer's time: it lets them see at 
 | `list_repo_pull_requests` | List open PRs to select one |
 | `get_pull_request_by_index` | Read PR metadata (title, description, branches) |
 | `list_issue_comments` | Read general discussion comments |
-| `list_pull_reviews` | Read review summaries and their status |
+| `list_pull_reviews` | Read review summaries and their status; poll with `limit=1, page=n+1` |
+| `get_issue_by_index` | Read the acceptance criteria of the issue the PR refers to (loop mode) |
 | `list_pull_review_comments` | Read inline comments for a specific review |
 | `get_pull_request_diff` | Get the diff to evaluate inline comment accuracy |
 | `create_issue_comment` | Post the follow-up review response comment |

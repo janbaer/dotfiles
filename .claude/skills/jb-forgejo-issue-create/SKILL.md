@@ -38,6 +38,8 @@ Every repository has Forgejo's default label set (`bug`, `enhancement`, `questio
 
 ### 3. Explore the Issue with grill-me
 
+When Jan calls the change small ("kleine Änderung", "direkt auf main", "nur schnell"), first name the minimal variant with its real size: the files it touches and the risk that makes it less trivial than it sounds. Anything beyond it is an optional addition with its own cost, never an equal alternative. Then Jan decides whether it needs an issue at all; if it goes directly on main, stop here. Tell grill-me the same: the minimal variant is the default, extras are add-ons with a cost.
+
 If the repository has a `docs/project.md`, read its Constraints section first: it holds the project's threat model and what is out of scope. Without one, the scope is Jan's homelab: everything runs on his home network for him alone, and only `myhomepage` is reachable from the internet. An attacker from inside is possible but not the default case. A script runs one at a time; a service that answers requests over the network gets concurrent ones.
 
 Invoke the `grill-me` skill to deeply explore the topic before collecting the formal fields. Tell it:
