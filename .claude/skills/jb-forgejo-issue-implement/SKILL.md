@@ -45,6 +45,8 @@ git remote get-url origin
 get_issue_by_index(owner, repo, index=N)
 ```
 
+Run this call on every invocation, including a re-invocation in the same session and an issue this session just created. The issue as already seen in the conversation does not replace it; step 2 works from this result.
+
 Check `state` in the response. If `state != "open"`, stop and inform the user the issue is already closed. If `hermes-agent` is among its `assignees`, stop and say that Hermes owns it; continue only if Jan explicitly asks Claude to take it over. Otherwise skip straight to step 2.
 
 **If no issue number was given:**
