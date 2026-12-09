@@ -2,6 +2,12 @@
 
 This file describes all changes in the project.
 
+## 2026-12-09
+---
+
+- Fetch the issue on every `forgejo-issue-implement` run, so its `model/` and `effort/` labels also apply when it runs right after the issue was created
+- Run sessions without the experimental code mode again
+
 ## 2026-12-08
 ---
 
