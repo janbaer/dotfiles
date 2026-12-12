@@ -2,6 +2,11 @@
 
 This file describes all changes to the mods in this directory. Versions are the `version` in each mod's `plugin.json`; an entry without a version left it unchanged.
 
+## 2026-12-12
+---
+
+- speak 0.10.2: Every instruction sent to the TTS now ends with a request to pronounce the whole text in German, which stops English words at the start of a sentence from turning the rest into German with an English accent. Not sent when the language is set to English.
+
 ## 2026-12-09
 ---
 

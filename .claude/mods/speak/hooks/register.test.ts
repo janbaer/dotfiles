@@ -6,7 +6,8 @@ declare const setTimeout: (callback: (value?: unknown) => void, ms: number) => u
 const TURN = { durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' } as const
 const RUN = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
 
-const spoken = (text: string, voice = 'Kore', instructions = '') => [voice, instructions, text].join('\x1f')
+const GERMAN = 'Sprich den gesamten Text durchgehend mit deutscher Aussprache und deutscher Satzmelodie, auch bei englischen Wörtern und wenn ein Satz mit einem englischen Wort beginnt.'
+const spoken = (text: string, voice = 'Kore', instructions = '') => [voice, [instructions, GERMAN].filter(Boolean).join(' '), text].join('\x1f')
 
 const fields = (input?: string) => {
   const [voice, instructions, text] = (input ?? '').split('\x1f')
@@ -176,7 +177,7 @@ test('the option is switched from the pane and with /speak panel auto', async ($
   await ui.unmount()
 })
 
-test('the chosen style goes to the script as instructions, normal sends none', async ($, on) => {
+test('the chosen style goes to the script as instructions, after the German pronunciation hint', async ($, on) => {
   const inputs: (string | undefined)[] = []
   mock.store(on)
   mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
@@ -197,9 +198,9 @@ test('the chosen style goes to the script as instructions, normal sends none', a
   await new Promise(done => setTimeout(done, 50))
 
   expect(inputs.map(input => fields(input).instructions)).toEqual([
-    '',
-    'Sprich ruhig, gelassen und in angenehm langsamem Tempo.',
-    expect.stringContaining('Passe Tonfall und Tempo dem Inhalt an'),
+    GERMAN,
+    `Sprich ruhig, gelassen und in angenehm langsamem Tempo. ${GERMAN}`,
+    expect.stringMatching(new RegExp(`^Passe Tonfall und Tempo dem Inhalt an.* ${GERMAN}$`)),
   ])
   await ui.unmount()
 })
@@ -595,7 +596,7 @@ test('a speaker is announced by its say name unless the language is English', as
     await new Promise(done => setTimeout(done, 50))
   }
 
-  expect(inputs).toEqual([spoken('Entwickler: Ja.', 'Leda'), spoken('Entwickler: Ja.', 'Leda'), spoken('Developer: Ja.', 'Leda')])
+  expect(inputs).toEqual([spoken('Entwickler: Ja.', 'Leda'), spoken('Entwickler: Ja.', 'Leda'), ['Leda', '', 'Developer: Ja.'].join('\x1f')])
 })
 
 test('a speaker changed in the panel is stored, survives a new session and is used on the next play', async ($, on) => {

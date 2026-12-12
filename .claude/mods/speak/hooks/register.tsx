@@ -39,6 +39,9 @@ const STYLES: Record<Style, { label: string; instructions: string }> = {
 
 const STYLE_NAMES = Object.keys(STYLES) as Style[]
 
+const GERMAN_PRONUNCIATION =
+  'Sprich den gesamten Text durchgehend mit deutscher Aussprache und deutscher Satzmelodie, auch bei englischen Wörtern und wenn ein Satz mit einem englischen Wort beginnt.'
+
 const resolve = ({ voice, style }: Partial<Speaker> = {}, fallbackVoice: Voice, fallbackStyle: Style) => ({
   voice: voice && VOICES.includes(voice) ? voice : fallbackVoice,
   style: style && Object.hasOwn(STYLES, style) ? style : fallbackStyle,
@@ -182,7 +185,9 @@ async function playOnce($: Engine, playback: Playback, config: Record<string, Sp
   const input = toChunks(toSpeech(answer, spoken))
     .map(({ speaker, text }) => {
       const fallback = resolve(speaker === undefined ? undefined : speakers[speaker], active, style)
-      return [sample?.voice ?? fallback.voice, STYLES[sample ? (sample.style ?? style) : fallback.style].instructions, text].join(US)
+      const styled = STYLES[sample ? (sample.style ?? style) : fallback.style].instructions
+      const instructions = language === 'en' ? styled : [styled, GERMAN_PRONUNCIATION].filter(Boolean).join(' ')
+      return [sample?.voice ?? fallback.voice, instructions, text].join(US)
     })
     .join('\n')
   if (!input) return
