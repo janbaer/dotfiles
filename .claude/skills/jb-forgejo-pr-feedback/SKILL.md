@@ -113,7 +113,7 @@ Run the rounds below until a stop condition is hit. One round ends in at most on
 
 The `ai` review with the highest `id` is this round's review; remember its `id` and `n`, the number of reviews on the PR so far (all users, dismissed and stale ones included). Assess it and its inline comments as in step 4, together with any human comments added since the previous round. Earlier `ai` reviews are settled: the latest one already reports on them in its "Previous Findings" section.
 
-Check first whether a comment by `ai` starting with `**Review limit reached**` was created after this review's `submitted_at` (`list_issue_comments` with `since` set to that time). If so, stop and tell Jan in one line that the round limit is reached and the PR is his now. Do not push and do not send an ntfy; the workflow already notified him.
+Check first whether a comment by `ai` starting with `**Review limit reached**` was created after this review's `submitted_at` (`list_issue_comments` with `since` set to that time). If so, stop and tell Jan in one line that the round limit is reached and the PR is his now, and that a PR comment `/reset-review` from him starts the `ai` reviewer from scratch, after which `/forgejo-pr-feedback <N> loop` picks the PR up again. Do not push and do not send an ntfy; the workflow already notified him.
 
 ### L2. On approval, hand over to Jan
 
