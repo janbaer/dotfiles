@@ -2,6 +2,14 @@
 
 This file describes all changes in the project.
 
+## 2026-12-13
+---
+
+- Let `forgejo-release` release repositories without `package.json`, such as meross-exporter, through a `.release.md` that names how to read the version and set the release tag, so their version and tag no longer have to be set by hand
+- Remind me of the `/reset-review` PR comment when the `ai` reviewer hits its round limit, so a PR does not get stuck there
+- Keep German speech in the `speak` mod free of an English accent after English words
+- Size a follow-up before suggesting an issue for it, so one-line changes go straight to `main`
+
 ## 2026-12-09
 ---
 
