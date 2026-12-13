@@ -171,8 +171,9 @@ Force-delete (`-D`) is used because the squash commit rewrites history and git w
 
 Only when the base branch is `main` or `master` and `CHANGELOG.md` exists. Invoke the
 **forgejo-release** skill with the bump type (`patch` unless the user said otherwise).
-It decides by itself whether the repository is versioned, and releases everything merged
-since the last release, so a PR merged earlier with `no-release` goes out with this one.
+It decides by itself whether the repository is versioned (`scripts/bump-version.ts` or a
+`.release.md`), and releases everything merged since the last release, so a PR merged
+earlier with `no-release` goes out with this one.
 
 With `no-release`, skip this and end with one line that the change is merged but not
 released, and that `/forgejo-release` deploys it.
