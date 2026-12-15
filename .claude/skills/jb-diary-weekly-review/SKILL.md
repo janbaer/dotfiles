@@ -71,6 +71,8 @@ Frage: **"Was hast du diese Woche Neues gelernt oder an welchen Projekten hast d
 
 Jan arbeitet oft an persönlichen Tech-Projekten. Frage nach dem Fortschritt und ob er zufrieden damit ist.
 
+Nenn ihm dazu die Bilanz der Gewohnheiten aus „Woran Claude erinnert" im Tagebuch-Handoff: an wie vielen Tagen gelernt und gelesen, wie viele Seiten insgesamt. Zähl nur, was in den Einträgen steht. Die Bilanz gehört auch in den Abschnitt „Projekte & Lernen".
+
 ### 6. Vorsätze für nächste Woche (3 Minuten)
 
 Frage: **"Wenn du dir für nächste Woche nur 3 Dinge vornehmen könntest — was wären die?"**
@@ -95,18 +97,20 @@ Wenn diese Woche nichts Neues promotet werden muss und keine bestehende Note bet
 
 ### 8. Tagebuch-Handoff aktuell halten (1 Minute)
 
-Es gibt ein lebendes Handoff-Dokument `Handoffs/handoff-tagebuch-kontext.md` (im Notes-Vault), das den kompletten Tagebuch-Kontext für frische Sessions festhält: Speicherorte, Konventionen, laufender Lebenskontext (Arbeitskonflikt, Jobwechsel, wiederkehrende Muster). Der Wochenrückblick ist der richtige, niederfrequente Moment, es zu pflegen — nicht der tägliche Eintrag.
+Es gibt ein lebendes Handoff-Dokument `Handoffs/handoff-tagebuch-kontext.md` (im Notes-Vault), das den kompletten Tagebuch-Kontext für frische Sessions festhält: Speicherorte, Konventionen, laufender Lebenskontext (Auszeit, Jobwechsel, wiederkehrende Muster). Der Wochenrückblick ist der richtige, niederfrequente Moment, es zu pflegen — nicht der tägliche Eintrag.
 
-Der Schritt hat zwei Teile, die nichts miteinander zu tun haben.
+Der Schritt hat drei Teile.
 
 **a) Lebenskontext.** Frag Jan einmal kurz: **"Hat sich am Lebenskontext oder am Workflow etwas geändert, das ins Tagebuch-Handoff soll?"**
 
-- **Ja** → den betroffenen Abschnitt fortschreiben (anhängen/aktualisieren, nicht das ganze Dokument neu generieren — Jan editiert es auch von Hand).
+- **Ja** → den betroffenen Abschnitt fortschreiben (aktualisieren, nicht das ganze Dokument neu generieren — Jan editiert es auch von Hand).
 - **Nein** → nichts tun, weiter. In den meisten Wochen ist das der Normalfall.
 
 **b) Stand-Abschnitt.** Den schreibst du ohne Rückfrage fort: aktuelle KW, welche Tage geschrieben sind, offene Todos, die Vorsätze der kommenden Woche und die bekannten Termine. Das ist keine Frage an Jan, sondern Buchführung aus dem Wochenbericht, den du in diesem Rückblick sowieso gelesen hast. Der tägliche Eintrag liest das Handoff zu Beginn (`diary-daily-entry`, Schritt 2). Dieser Abschnitt ist die Stelle, aus der die Einordnung kommt, und ein veralteter Stand ist schlechter als gar keiner.
 
-Sagt Jan, das Handoff soll diese Woche in Ruhe gelassen werden, gilt das für beide Teile.
+**c) Archivieren.** Das Handoff wird jeden Morgen gelesen und soll nur enthalten, was gerade zählt. Verschieb Vorsätze, die älter als die abgelaufene Woche sind, ohne Rückfrage wörtlich nach `Handoffs/Archive/tagebuch-kontext-archiv.md`, unter eine Überschrift `## Archiviert am YYYY-MM-DD`. Ist ein Lebensthema abgeschlossen, schlag Jan dasselbe vor und lass im Handoff ein, zwei Sätze zum Ergebnis stehen. Bei laufenden Themen ersetzt der neue Stand den alten, der alte wandert ins Archiv.
+
+Sagt Jan, das Handoff soll diese Woche in Ruhe gelassen werden, gilt das für alle drei Teile.
 
 ### 9. Energie-Check (2 Minuten)
 

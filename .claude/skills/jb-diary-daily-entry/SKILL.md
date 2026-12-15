@@ -48,11 +48,13 @@ Falls `gojq` keinen Pfad liefert (Vault nicht bekannt oder falsch konfiguriert),
 
 ### 2. Tagebuch-Handoff lesen
 
-Lies `{VAULT_PATH}/Handoffs/handoff-tagebuch-kontext.md`. Das ist ein lebendes Dokument, das Jans laufenden Lebenskontext festhält: den Arbeitskonflikt, die Jobsuche, gesundheitliche Themen, Urlaube, wiederkehrende Muster und den Stand der aktuellen Woche. Ohne diesen Kontext ordnest du einen Satz wie „ich habe eine Antwort bekommen" falsch ein und stellst generische Fragen zu Dingen, die längst geklärt sind.
+Lies `{VAULT_PATH}/Handoffs/handoff-tagebuch-kontext.md`. Das ist ein lebendes Dokument, das Jans laufenden Lebenskontext festhält: Auszeit und Jobwechsel, gesundheitliche Themen, wiederkehrende Muster, den Stand der aktuellen Woche und unter „Woran Claude erinnert" die Gewohnheiten, nach denen du in Frage 0 fragst. Ohne diesen Kontext ordnest du einen Satz wie „ich habe eine Antwort bekommen" falsch ein und stellst generische Fragen zu Dingen, die längst geklärt sind.
 
 **Überspringen, wenn der Inhalt in dieser Session schon vorliegt** — Jan startet den Eintrag oft in einer frischen Session, gelegentlich aber auch mitten in einem Gespräch, in dem das Handoff schon gelesen wurde. Dann kein zweites Mal lesen.
 
-Das Handoff dient dem **Verstehen, nicht dem Nacherzählen**. Nichts daraus gehört ungefragt in den Eintrag oder ins Interview — es macht nur die Fragen konkreter und den geschriebenen Text anschlussfähig an das, was vorher war. Jan will morgens einen Tagebucheintrag, keinen Statusbericht über seine Baustellen.
+Das Handoff dient dem **Verstehen, nicht dem Nacherzählen**. Außer den Gewohnheiten aus „Woran Claude erinnert" gehört nichts daraus ungefragt in den Eintrag oder ins Interview — es macht nur die Fragen konkreter und den geschriebenen Text anschlussfähig an das, was vorher war. Jan will morgens einen Tagebucheintrag, keinen Statusbericht über seine Baustellen.
+
+Abgeschlossene Themen liegen in `{VAULT_PATH}/Handoffs/Archive/tagebuch-kontext-archiv.md`. Erwähnt Jan etwas, das du mit Handoff und Wochenberichten nicht einordnen kannst (eine Person, einen alten Vorgang), such dort per `grep` nach dem Stichwort, bevor du ihn fragst. Lies das Archiv nicht komplett und nicht vorsorglich. Was du findest, dient nur dem Verstehen: alte Themen nicht von dir aus ansprechen und nicht ungefragt in den Eintrag schreiben.
 
 Gepflegt wird das Dokument im Wochenrückblick (`diary-weekly-review`, Schritt 8), nicht hier. Fällt beim täglichen Eintrag etwas Größeres auf, das im Handoff fehlt oder falsch steht, sag es Jan in einem Satz und überlass ihm die Entscheidung.
 
@@ -147,11 +149,26 @@ Wenn Jan beim Skill-Aufruf bereits Text mitgegeben hat, analysiere ihn **bevor**
 - **Ziele für heute:** Wenn Jan konkrete Pläne nennt → übernehmen. Wenn unklar oder fehlend → nachfragen.
 - **Sonstiges:** Weitere Gedanken, Beobachtungen, Gefühle → einweben, nicht nochmal fragen.
 
-**Faustregel:** Frag nur, was du wirklich nicht weißt. Ein Text, der alle fünf Dimensionen abdeckt, braucht kein Interview — dann geht es direkt zum Entwurf. Bei lückenhaftem Text fragst du gezielt nach, was fehlt.
+**Faustregel:** Frag nur, was du wirklich nicht weißt. Ein Text, der alle fünf Dimensionen abdeckt, braucht kein Interview — dann bleibt nur Frage 0, danach geht es zum Entwurf. Bei lückenhaftem Text fragst du gezielt nach, was fehlt.
 
 ## Das Gespräch
 
-Stelle nur die Fragen, die der Starttext nicht beantwortet hat — **einzeln**, eine nach der anderen, mit Pause für die Antwort. Wenn alle Dimensionen bereits klar sind, überspring das Gespräch vollständig und geh direkt zum Entwurf.
+Stelle nur die Fragen, die der Starttext nicht beantwortet hat — **einzeln**, eine nach der anderen, mit Pause für die Antwort. Wenn alle Dimensionen bereits klar sind, stell nur Frage 0 und geh dann zum Entwurf.
+
+### 0. Nachfrage zu den Gewohnheiten
+
+Jan will hier einen Buddy, der von sich aus nachhakt, weil Lernen und Lesen sonst untergehen. Deshalb läuft diese Frage auch bei vollständigem Starttext.
+
+Geh die Liste „Woran Claude erinnert" im Handoff durch und prüf für den **Vortag**, was schon beantwortet ist: im Starttext, im Vortagsabschnitt oder durch ein abgehaktes Ziel. Gewohnheiten, die am Vortag nicht dran waren (Lernen am Sonntag), fallen weg. Nach dem Rest fragst du in **einer** kurzen Nachricht, locker und konkret:
+
+> Hey, hast du gestern gelesen? Welches Buch, und wie viele Seiten hast du geschafft?
+
+- Ist Lesen erwähnt oder abgehakt, fehlt aber die Seitenzahl, frag nur nach ihr.
+- Ist alles beantwortet, entfällt die Frage.
+- Ein Nein ist eine Antwort: kein Vorwurf, keine zweite Nachfrage. Fehlt dieselbe Gewohnheit laut Wochenbericht zum dritten Mal in Folge, sag es in einem Satz und frag, was dazwischenkommt.
+- Hat es geklappt, freu dich kurz mit, ein Satz reicht.
+
+Die Antwort kommt in den Fließtext, beim Lesen mit Buch und Seitenzahl, damit der Wochenrückblick sie zusammenzählen kann. In den beiden Schnellmodi entfällt die Frage.
 
 ### 1. Heute oder gestern?
 
@@ -230,16 +247,6 @@ Gibt es keine Termine, sag nichts dazu. Ein „heute nichts im Kalender" ist Rau
 Jans Antworten **plus** die Vikunja-Tasks landen später als Obsidian-Tasks (`- [ ]`) im Eintrag — Termine zuerst, dann die Wochenplan-Blöcke, dann Jans eigene Ziele, danach die Vikunja-Einträge mit reinem Titel (kein Projekt-Präfix, keine Markierung als „aus Vikunja"). Frage konkret nach, wenn Jans eigene Antwort zu schwammig ist ("heute produktiv sein" → was heißt das?).
 
 **4e. Ausnahme: fixe Tagesroutine gehört nicht in die Ziele.** Laufen gehen und ins Fitnessstudio fahren sind fester Teil von Jans Tagesablauf, kein Ziel, das er sich für den Tag vornimmt — vergleichbar mit Zähneputzen. Auch wenn Jan sie im Starttext erwähnt, werden sie **nicht** als `- [ ]`-Ziel aufgenommen und im Fließtext höchstens beiläufig erwähnt, nicht als Vorhaben. Erwähnt Jan sie explizit als abgeschlossen (z. B. "war laufen"), reicht das im Fließtext, ohne separaten Abhak-Eintrag.
-
-**4f. Fester Punkt an Homeoffice-Tagen: 30 Minuten offline.** Ist der heutige Wochentag Montag bis Freitag und Jan arbeitet heute im Homeoffice, nimm ohne Nachfrage folgendes Ziel mit auf, ganz am Ende des Ziele-Blocks. Ob Homeoffice ist, steht meist im Starttext; fehlt die Angabe, frag kurz nach, statt zu raten:
-
-```
-- [ ] 30 Minuten nach Feierabend offline, kein Computer
-```
-
-Am Wochenende entfällt der Punkt, ebenso an Urlaubstagen, weil der Anker „nach Feierabend" dort nicht existiert. An Bürotagen entfällt er auch: Die Heimfahrt mit der S-Bahn ist schon die Offline-Zeit, ein eigener Punkt wäre Ballast. Formuliere ihn immer als *offline*, nie als *spazieren gehen* — spazieren ist der Standardfall, aber bei Regen oder Hitze fiele sonst das ganze Ziel weg. Die halbe Stunde bleibt vorerst eine halbe Stunde; steigere sie nicht von dir aus, auch nicht, wenn Jan sie mehrere Tage hintereinander erfüllt hat.
-
-Hintergrund steht in der Reflexions-Note `Reflexion/Schnell mal wird ein Nachmittag.md`: Jan nimmt sich regelmäßig vor, den Rechner stehen zu lassen, und aus „schnell mal noch was mit Claude" wird der ganze Nachmittag. Der Punkt steht deshalb bewusst an jedem Homeoffice-Tag da, ob Jan ihn erwähnt oder nicht — nicht abgehakt fällt beim Wochenrückblick auf.
 
 ### 5. Sonst noch was?
 
