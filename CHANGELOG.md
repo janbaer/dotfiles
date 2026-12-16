@@ -2,6 +2,16 @@
 
 This file describes all changes in the project.
 
+## 2026-12-16
+---
+
+- Add the `forgejo-issue-team` skill: a Coder and a QA subagent work out an issue from requirements or a discussion without asking back, so a good issue no longer needs an interview field by field. It stays `blocked` until Jan has settled the open decisions through `forgejo-issue-summarize` and released it (#37)
+- Let the issue review ask whether each new part is needed at all, after an n8n trigger passed that Forgejo could have replaced itself
+- Always ask about learning and reading in the diary skills, so these habits do not slip when a dictation is complete, and archive old handoff topics because the file is read every morning
+- Import appointments from the ICS files in Downloads without typing a path
+- Keep the frontmatter of ideas readable when the title contains a colon
+- Review functionality before it is committed to a default branch, so a failure in the target environment shows up before the push
+
 ## 2026-12-13
 ---
 
