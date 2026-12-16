@@ -16,10 +16,21 @@ slugify() {
     awk '{ n = (NF < 5 ? NF : 5); for (i = 1; i <= n; i++) printf "%s%s", $i, (i < n ? "-" : "") }'
 }
 
+yaml_quote() {
+  printf "'%s'" "$(printf '%s' "$1" | sed "s/'/''/g")"
+}
+
+yaml_unquote() {
+  sed -E \
+    -e "/\t'.*'\$/{s/\t'(.*)'\$/\t\1/; s/''/'/g; b}" \
+    -e '/\t".*"$/{s/\t"(.*)"$/\t\1/; s/\\(["\\])/\1/g}'
+}
+
 list_ideas() {
   obsidian vault="$VAULT" search:context query='/^titel: /' path="Ideas" |
     grep -v '^Ideas/Archiv/' |
     sed -n 's|^Ideas/\([^:]*\)\.md:[0-9]*: titel: \(.*\)$|\1\t\2|p' |
+    yaml_unquote |
     sort |
     while IFS=$'\t' read -r name title; do
       printf '%s\t%s\t%s\n' "$name" "${name:0:10}" "$title"
@@ -32,7 +43,7 @@ add_idea() {
   slug=$(slugify "$title")
   name="${date}-${slug}"
   obsidian vault="$VAULT" create path="Ideas/${name}.md" content="---
-titel: ${title}
+titel: $(yaml_quote "$title")
 repo:
 date: ${date}
 status: open
