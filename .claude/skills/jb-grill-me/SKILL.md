@@ -46,7 +46,7 @@ When an interview that was resumed from a handoff is finished, mark that handoff
 
 ---
 
-Once the interview is done, and **only if not already being called from within the `forgejo-issue-create` skill**, ask the user if a new Forgejo issue should be created. If yes, use the `forgejo-issue-create` skill and follow the instructions from that skill.
+Once the interview is done, and **only if not already being called from within the `forgejo-issue-create` skill**, ask the user if a new Forgejo issue should be created. If yes, use the `forgejo-issue-team` skill: the result of the interview is its requirements.
 
 If the user denies that a new Forgejo issue should be created, ask them what they want to do with the output of this interview. If the user wants to start working, use the output of the interview as the plan.
 

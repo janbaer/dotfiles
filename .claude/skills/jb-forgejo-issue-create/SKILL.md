@@ -1,6 +1,6 @@
 ---
 name: forgejo-issue-create
-description: Use when creating a new issue on a Forgejo repository - guiding the user through structured questions about the issue type, severity, motivation, and testing approach before submitting. Trigger on phrases like "create issue", "file an issue", "open a ticket", "report a bug", or "add an issue".
+description: Use when creating a new issue on a Forgejo repository - guiding the user through structured questions about the issue type, severity, motivation, and testing approach before submitting. Trigger on phrases like "create issue", "file an issue", "open a ticket", "report a bug", or "add an issue". When the topic was already discussed or interviewed in this session, use forgejo-issue-team instead, unless Jan names this skill.
 ---
 
 ## Pre-requisites
@@ -61,11 +61,9 @@ Use the `AskUserQuestion` tool to collect each field **one at a time**, in the o
 5. **Requirement** *(free text)* — only if `docs/requirements.md` exists in the repo, otherwise skip it. "Which requirement does this serve? Give the IDs (R3, R7), `New: <one sentence>` for a requirement that does not exist yet, or `None`." Show the existing requirements as a short list to choose from. Only the reference goes into the issue, never the text of an existing requirement: two copies drift apart.
 6. **Preconditions** *(free text)* — "What do you have to do before the work can start?" A secret, a user or a repository to create; `None` when there is nothing.
 7. **Acceptance Criteria** *(free text)* — "What checks must be fulfilled before this issue can be accepted? List them one per line. Which checks only make sense once the change is live, and who does them?" The second answer becomes `## After merge`.
-   A criterion describes what Jan sees or does, not internal robustness: byte-exact preservation, atomicity, lists of exotic inputs, provoked error paths and extension points stay out unless the constraints call for them. A small change gets about 3 to 5 criteria; more is a sign the issue should be split or trimmed.
-   A secret criterion names only the place the service reads the secret from (its vault), never a private store such as Gopass. A criterion about measured values or device data names only what the research has shown to exist, per device type; a value the research did not confirm stays out.
-   Which section an item goes to and how its verifier is marked is defined in `references/issue-format.md`.
+   How to write a criterion, which section it goes to and how its verifier is marked is defined in `references/issue-format.md`.
 8. **How to Test** *(free text)* — "How can this be verified once implemented?"
-   Split the steps by who runs them (implementer or Jan). Every test, live ones included, passes before the merge, because a fix after the merge needs another PR. A check that can only run after the merge is an item under `## After merge`, not a test step.
+   How to write the steps is defined in `references/issue-format.md`.
 9. **Hermes** *(single select)* — `Assign to hermes-agent` (Hermes implements it and opens the PR without asking) / `Leave for Claude`
 10. **Ready** *(single select)* — only when the issue is left for Claude. `Ready` (Claude can start right away) / `Blocked` (an answer, a decision or another issue is still open; ask what, in one or two sentences)
 

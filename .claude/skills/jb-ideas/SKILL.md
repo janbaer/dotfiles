@@ -1,6 +1,6 @@
 ---
 name: ideas
-description: "Ideen-Backlog in der Obsidian-Vault Notes: eine Idee festhalten, die offenen Ideen auflisten, eine Idee erst kurz diskutieren und dann verwerfen, offen lassen, direkt umsetzen oder per Interview zum Forgejo-Issue machen, oder eine Idee verwerfen, oder das Backlog auf erledigte und veraltete Ideen durchsehen. Trigger: 'ich hab eine Idee', 'neue Idee', 'halt die Idee fest', 'welche Ideen hab ich', 'Ideenliste', 'lass uns Idee X ausarbeiten', 'verwirf die Idee', 'die Idee ist Blödsinn', 'Ideen aufräumen', '/jb-ideas add|list|grill|drop|maintenance'."
+description: "Ideen-Backlog in der Obsidian-Vault Notes: eine Idee festhalten, die offenen Ideen auflisten, eine Idee erst kurz diskutieren und dann verwerfen, offen lassen, direkt umsetzen oder vom Issue-Team zum Forgejo-Issue ausarbeiten lassen, oder eine Idee verwerfen, oder das Backlog auf erledigte und veraltete Ideen durchsehen. Trigger: 'ich hab eine Idee', 'neue Idee', 'halt die Idee fest', 'welche Ideen hab ich', 'Ideenliste', 'lass uns Idee X ausarbeiten', 'verwirf die Idee', 'die Idee ist Blödsinn', 'Ideen aufräumen', '/jb-ideas add|list|grill|drop|maintenance'."
 argument-hint: "add <Idee> | list | grill <Nummer oder Slug> | drop <Nummer oder Slug> | maintenance"
 ---
 
@@ -74,11 +74,11 @@ Liefert pro offener Idee eine Zeile `{datei ohne .md}<TAB>{Datum}<TAB>{Titel}`, 
    - **Verwerfen:** weiter wie bei `drop`, Schritt 2 bis 4. Die Gründe aus der Diskussion kommen unter `## Verworfen`.
    - **Offen lassen:** Die Notiz bleibt in `Ideas/`. Hänge die Ergebnisse unter `## Diskussion` an, damit nichts verloren geht. Das Backlog behandelt sie weiter als `open`.
    - **Ohne Issue umsetzen:** zu klein für ein Issue. Setze es um, wenn Jan es freigegeben hat, dann `status` auf `done`, die Notiz archivieren wie in Schritt 6, ohne `issue`-Property.
-   - **Issue anlegen:** weiter mit Schritt 5.
-5. Kläre das Ziel-Repo: Steht `repo` in der Notiz, bestätigen lassen, sonst fragen. Ideen betreffen oft ein anderes Repo als das aktuelle Arbeitsverzeichnis. Dann starte `jb-forgejo-issue-create` mit folgenden Abweichungen:
-   - `owner`/`repo` übergeben. Schritt 1 dort (Repo aus `git remote`) entfällt.
-   - Notizinhalt, Recherche und die Ergebnisse der Diskussion als Ausgangskontext an `grill-me` geben, damit Jan nichts wiederholen muss. Was schon geklärt ist, lässt `grill-me` bestätigen, statt neu zu fragen. Recherche-Quellen gehen nur nach einer Prüfung als Fakt ins Issue. Bei `unclear` beginnt das Interview mit den Punkten, die die Recherche als fehlend nennt.
-   - Der Issue-Text ist **Englisch**, auch wenn Interview und Notiz Deutsch sind.
+   - **Issue anlegen:** weiter mit Schritt 5. Das Ziel-Repo ist `repo` aus der Notiz, ohne Rückfrage. Fehlt es oder ist es nicht eindeutig, kläre es vorher in der Diskussion. Ideen betreffen oft ein anderes Repo als das aktuelle Arbeitsverzeichnis.
+5. Starte `jb-forgejo-issue-team`. Die Anforderungen sind das Ergebnis der Diskussion, nicht die rohe Idee. Übergib:
+   - `owner`/`repo` und den lokalen Pfad des Repos.
+   - Was in der Diskussion entschieden wurde, als geklärt, und was offen blieb, als offen.
+   - Notizinhalt und Recherche als Hintergrund. Recherche-Quellen gehen nur nach einer Prüfung als Fakt ins Issue. Bei `unclear` gehört das, was die Recherche als fehlend nennt, zu den offenen Punkten, soweit die Diskussion es nicht geklärt hat.
 6. Erst wenn `create_issue` eine Issue-Nummer zurückgegeben hat, die Notiz archivieren, in dieser Reihenfolge:
    ```
    obsidian vault="Notes" property:set name="issue" value="{Issue-URL}" path="Ideas/{datei}.md"
@@ -87,7 +87,7 @@ Liefert pro offener Idee eine Zeile `{datei ohne .md}<TAB>{Datum}<TAB>{Titel}`, 
    ```
    `move` legt fehlende Ordner nicht an (ENOENT); `Ideas/Archiv/` muss existieren. `move` kann außerdem still scheitern (Exit 0, keine Ausgabe, nichts verschoben). Prüfe mit `obsidian vault="Notes" files folder="Ideas/Archiv" ext=md`, dass die Datei angekommen ist. Wenn nicht, sag es: Status ist schon `done`, nur das Verschieben fehlt.
    Nenne danach Issue-Nummer und URL.
-7. Bricht Jan im Interview vor dem Issue ab, bleibt die Notiz. Hänge die Ergebnisse unter `## Aus dem Interview` an.
+7. Entsteht kein Issue, egal warum (Jan bricht ab, `not feasible`, zu klein für ein Issue, `create_issue` schlägt fehl), bleibt die Notiz offen. Hänge die Ergebnisse der Diskussion und den tatsächlichen Grund unter `## Diskussion` an.
 
 ### drop
 
