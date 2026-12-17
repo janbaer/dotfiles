@@ -2,6 +2,11 @@
 
 This file describes all changes to the mods in this directory. Versions are the `version` in each mod's `plugin.json`; an entry without a version left it unchanged.
 
+## 2026-12-17
+---
+
+- project-guard 0.2.0: The guard no longer looks for project names in the prompt. A decision model on OpenRouter judges which project the task belongs to, so "deploy Grafana" in the wrong session is caught and "tell the ansible session" is not. Every prompt in a known project's session is now sent to OpenRouter and waits for the answer (3 s at most); `bench.sh` measures the guard against `dataset.jsonl`, and only alarms are logged.
+
 ## 2026-12-12
 ---
 

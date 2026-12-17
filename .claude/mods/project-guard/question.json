@@ -1,0 +1,10 @@
+{
+  "model": "typesafe/jev-1.16",
+  "minConfidence": 0.6,
+  "timeoutMs": 3000,
+  "instructions": "The user types a prompt into a coding session of the session project. Which project does the task in the prompt belong to? The user never names the session project itself, so a task that only fits another project belongs there. When unclear, pick general.",
+  "criteria": {
+    "message": "The user addresses another session or person explicitly: tell it, ask it, hand over a message. The assistant itself is not asked to work on it.",
+    "general": "A question, a chat or a task that fits no project in particular, or fits the session project. Also talking about another project without asking for work in it: recalling, summarizing or discussing it."
+  }
+}

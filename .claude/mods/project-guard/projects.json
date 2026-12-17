@@ -1,42 +1,34 @@
 [
   {
     "folder": "dotfiles",
-    "description": "Claude config, skills, rules, mods and shell dotfiles",
-    "keywords": ["dotfiles", "claude.md", "skill", "skills", "zsh", "zshrc", "statusline", "mods"]
+    "description": "Claude Code configuration: skills, rules, mods, hooks, settings, plus shell dotfiles (zsh, git)"
   },
   {
     "folder": "ansible-homelab",
-    "description": "Ansible playbooks, services and cron jobs on the homelab hosts",
-    "keywords": ["ansible", "playbook", "playbooks", "proxmox", "lxc", "homelab"]
+    "description": "Ansible playbooks and roles that deploy and run services on the homelab hosts: Docker Compose services such as Grafana, cron jobs, backups, provisioning, Proxmox, LXC"
   },
   {
     "folder": "nixos-config",
-    "description": "NixOS workstations",
-    "keywords": ["nixos-config", "home-manager", "workstation", "hyprland"]
+    "description": "NixOS configuration of Jan's workstations: home-manager, Hyprland desktop, packages, desktop tools"
   },
   {
     "folder": "nixos-server-config",
-    "description": "NixOS servers",
-    "keywords": ["nixos-server-config", "nixos-server"]
+    "description": "NixOS configuration of the servers"
   },
   {
     "folder": "howcani",
-    "description": "HowCanI app, Jan's private FAQ",
-    "keywords": ["howcani"]
+    "description": "HowCanI app, Jan's private FAQ: items, tags, search, MCP server"
   },
   {
     "folder": "myhomepage",
-    "description": "Myhomepage app, Jan's personal homepage",
-    "keywords": ["myhomepage"]
+    "description": "Myhomepage app, Jan's personal homepage"
   },
   {
     "folder": "n8n",
-    "description": "How the n8n workflows work",
-    "keywords": ["n8n"]
+    "description": "n8n workflows: how they work, automations, the PR reviewer"
   },
   {
     "folder": "hermes-scripts",
-    "description": "Scripts to configure hermes-agent behavior",
-    "keywords": ["hermes"]
+    "description": "Scripts that configure the behavior of hermes-agent"
   }
 ]

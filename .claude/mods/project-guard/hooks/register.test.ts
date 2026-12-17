@@ -1,8 +1,8 @@
 import { expect, mock, test } from 'claude-code/testing'
 
 const PROJECTS = JSON.stringify([
-  { folder: 'dotfiles', description: 'Config', keywords: ['skill'] },
-  { folder: 'ansible-homelab', description: 'Playbooks', keywords: ['ansible'] },
+  { folder: 'dotfiles', description: 'Config' },
+  { folder: 'ansible-homelab', description: 'Playbooks' },
 ])
 const RUN = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
 
@@ -11,10 +11,11 @@ type Options = {
   projects?: string
   fails?: 'repo' | 'store' | 'state.get' | 'state.set'
   downstreamFails?: boolean
+  model?: { choice: string; confidence: number } | 'error'
 }
 
 function setup(on: any, answers: (string | 'esc')[], options: Options = {}) {
-  const { enabled = true, projects = PROJECTS, fails, downstreamFails = false } = options
+  const { enabled = true, projects = PROJECTS, fails, downstreamFails = false, model = { choice: 'ansible-homelab', confidence: 0.9 } } = options
   const asked: string[] = []
   const logged: string[] = []
   const calls = { downstream: 0, injected: 0 }
@@ -26,9 +27,18 @@ function setup(on: any, answers: (string | 'esc')[], options: Options = {}) {
   else mock.store(on, enabled ? {} : { enabled: false })
   if (fails === 'state.get') on('state.get', fail('state.get'))
   if (fails === 'state.set') on('state.set', fail('state.set'))
-  mock.env(on, { HOME: '/home/x' })
+  mock.env(on, { HOME: '/home/x', OPENROUTER_API_KEY: 'k' })
+  mock.clock(on)
+  on('http.fetch', () => ({
+    value:
+      model === 'error'
+        ? { ok: false, status: 500, text: '' }
+        : { ok: true, status: 200, text: JSON.stringify({ answers: { topic: model } }) },
+  }))
   on('session.repo', fails === 'repo' ? fail('session.repo') : () => ({ value: { root: '/home/x/Projects/dotfiles', remote: null, internal: false } }))
-  on('fs.read', () => ({ value: projects }))
+  on('fs.read', (_: unknown, e: any) => ({
+    value: String(e.path).endsWith('question.json') ? JSON.stringify({ model: 'm', minConfidence: 0.6, timeoutMs: 3000, instructions: 'x', criteria: {} }) : projects,
+  }))
   on('tool.call', (_: unknown, e: any) => {
     if (e.tool !== 'AskUserQuestion') return undefined
     const question = e.questions[0].question as string
@@ -54,6 +64,7 @@ test('cancel drops the prompt', async ($, on) => {
   const result = await $.prompt.submit({ text: 'run ansible now', ...RUN })
   expect(result.drop).toContain('ansible-homelab')
   expect(seen.logged.join('')).toContain('cancel')
+  expect(seen.logged.join('')).toContain('run ansible now')
 })
 
 test('Esc counts as cancel', async ($, on) => {
@@ -139,3 +150,20 @@ test('a failing state.get hook is skipped by the engine and the guard works on t
   expect(result.text).toBe('run ansible now')
   expect(seen.calls.downstream).toBe(1)
 })
+
+const pass = (name: string, options: Options) =>
+  test(name, async ($, on) => {
+    const seen = setup(on, ['Abbrechen'], options)
+    const result = await $.prompt.submit({ text: 'Kannst du bitte Grafana deployen?', ...RUN })
+    expect(result.drop).toBeUndefined()
+    expect(seen.asked).toHaveLength(0)
+    expect(seen.logged).toHaveLength(0)
+  })
+
+pass('a task for the own project passes', { model: { choice: 'dotfiles', confidence: 0.9 } })
+pass('a prompt to another session passes', { model: { choice: 'message', confidence: 0.95 } })
+pass('a general prompt passes', { model: { choice: 'general', confidence: 0.9 } })
+pass('an unsure decision passes', { model: { choice: 'ansible-homelab', confidence: 0.4 } })
+pass('a failing decision model passes', { model: 'error' })
+
+pass('a session of an unknown project is never asked', { projects: JSON.stringify([{ folder: 'other', description: 'x' }]) })

@@ -1,9 +1,13 @@
 import { atom, read, update, type EngineInterface, type Register } from 'claude-code'
 import type { Guard } from '../types'
-import { findForeign, type Project } from './match'
+
+type Project = { folder: string; description: string }
+type Decision = { choice: string; confidence: number }
+type Question = { model: string; minConfidence: number; timeoutMs: number; instructions: string; criteria: Record<string, string> }
 
 const CONTINUE = 'Hier weiter'
 const CANCEL = 'Abbrechen'
+const LOG_PROMPT_CHARS = 200
 
 const guard = atom({ plugin: 'project-guard', key: 'guard' } as const, { silenced: [] } as Guard)
 
@@ -23,29 +27,60 @@ async function log($: EngineInterface, ...fields: string[]) {
   })
 }
 
+async function classify($: EngineInterface, question: Question, projects: Project[], current: string, text: string): Promise<Decision | null> {
+  const key = await $.env.get('OPENROUTER_API_KEY')
+  if (!key) return null
+  const request = $.http.fetch('https://openrouter.ai/api/alpha/decisions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: question.model,
+      state: `Session project: ${current}\nPrompt: ${text}`,
+      questions: {
+        topic: {
+          type: 'choice',
+          instructions: question.instructions,
+          criteria: { ...Object.fromEntries(projects.map(project => [project.folder, project.description])), ...question.criteria },
+        },
+      },
+    }),
+  })
+  const res = await Promise.race([request, $.clock.sleep(question.timeoutMs).then(() => null)])
+  if (!res?.ok) return null
+  const topic = JSON.parse(res.text).answers?.topic
+  return topic?.choice ? { choice: topic.choice, confidence: topic.confidence } : null
+}
+
 type Verdict = { drop: string } | { context: string } | null
 
 async function check($: EngineInterface, text: string): Promise<Verdict> {
   if (!(await enabled($))) return null
   const projects: Project[] = JSON.parse(await $.fs.read(`${$.plugin.root}/projects.json`))
-  const hit = findForeign(projects, await currentFolder($), text)
-  if (!hit || (await read($, guard)).silenced.includes(hit.project.folder)) return null
+  const current = await currentFolder($)
+  if (!projects.some(project => project.folder === current)) return null
+
+  const question: Question = JSON.parse(await $.fs.read(`${$.plugin.root}/question.json`))
+  const decision = await classify($, question, projects, current, text)
+  if (!decision) return null
+  const target = projects.find(project => project.folder === decision.choice)
+  const foreign = target && target.folder !== current && decision.confidence >= question.minConfidence
+  if (!foreign || (await read($, guard)).silenced.includes(target.folder)) return null
 
   const answer = await $.ui
-    .ask(`Der Prompt klingt nach ${hit.project.folder} (${hit.project.description}). Hier senden?`, {
+    .ask(`Der Prompt klingt nach ${target.folder} (${target.description}). Hier senden?`, {
       options: [CONTINUE, CANCEL],
       header: 'Project guard',
     })
     .catch(() => CANCEL)
   const outcome = answer === CONTINUE ? 'continue' : answer === CANCEL ? 'cancel' : 'note'
-  await log($, hit.project.folder, hit.keywords.join(','), outcome).catch(() => {})
+  await log($, current, target.folder, String(decision.confidence), outcome, text.slice(0, LOG_PROMPT_CHARS).replace(/\s+/g, ' ')).catch(() => {})
 
   if (outcome === 'continue') {
-    await update($, guard, g => ({ ...g, silenced: [...g.silenced, hit.project.folder] }))
+    await update($, guard, g => ({ ...g, silenced: [...g.silenced, target.folder] }))
     return null
   }
   if (outcome === 'note') return { context: `Answer of the user to the project-guard question: ${answer}` }
-  return { drop: `Prompt gehört wohl nach ${hit.project.folder}.` }
+  return { drop: `Prompt gehört wohl nach ${target.folder}.` }
 }
 
 export const register: Register = on => {

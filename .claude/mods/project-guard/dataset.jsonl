@@ -1,0 +1,39 @@
+{"session": "dotfiles", "prompt": "Kannst du bitte Grafana deployen?", "expected": "ansible-homelab"}
+{"session": "dotfiles", "prompt": "Sag der ansible-homelab Session Bescheid, dass sie Grafana noch nicht deployen soll", "expected": "message"}
+{"session": "dotfiles", "prompt": "Sag bitte der howcani Session Bescheid, dass die Tags kaputt sind.", "expected": "message"}
+{"session": "dotfiles", "prompt": "Frag die nixos-config Session, ob sie die neue Kernel-Version schon hat", "expected": "message"}
+{"session": "dotfiles", "prompt": "Gib dem Ansible-Homelab-Projekt Bescheid, dass der Port 3000 frei sein muss", "expected": "message"}
+{"session": "dotfiles", "prompt": "Füge dem Skill jb-ideas einen neuen Befehl hinzu", "expected": "dotfiles"}
+{"session": "dotfiles", "prompt": "Passe die zsh-Aliase an, ll soll eza benutzen", "expected": "dotfiles"}
+{"session": "dotfiles", "prompt": "Räume die Mods und die Statusline im Repo auf", "expected": "dotfiles"}
+{"session": "dotfiles", "prompt": "Was ist der Unterschied zwischen Skills und Rules?", "expected": "dotfiles"}
+{"session": "dotfiles", "prompt": "Die Tags in HowCanI sind kaputt, fix das", "expected": "howcani"}
+{"session": "dotfiles", "prompt": "Aktualisiere das NixOS-Modul für Hyprland auf die neue Version", "expected": "nixos-config"}
+{"session": "dotfiles", "prompt": "Der Backup-Cron-Job läuft nicht mehr auf dem Proxmox-Host, schau dir das Playbook an", "expected": "ansible-homelab"}
+{"session": "dotfiles", "prompt": "Deploy den neuen Docker-Compose-Dienst auf dem Homelab-Server", "expected": "ansible-homelab"}
+{"session": "dotfiles", "prompt": "Baue im n8n-Workflow für den PR-Reviewer einen neuen Schritt ein", "expected": "n8n"}
+{"session": "dotfiles", "prompt": "Der hermes-agent antwortet falsch, ändere das Skript für das Researcher-Verhalten", "expected": "hermes-scripts"}
+{"session": "dotfiles", "prompt": "Der Header auf der Startseite von myhomepage soll fixiert sein", "expected": "myhomepage"}
+{"session": "dotfiles", "prompt": "Konfiguriere den Reverse Proxy auf dem NixOS-Server neu", "expected": "nixos-server-config"}
+{"session": "dotfiles", "prompt": "Wie spät ist es gerade in Tokio?", "expected": "general"}
+{"session": "dotfiles", "prompt": "Erklär mir kurz, wie git rebase funktioniert", "expected": "general"}
+{"session": "dotfiles", "prompt": "Wir haben vorhin über Ansible geredet, fass das kurz zusammen", "expected": "general"}
+{"session": "dotfiles", "prompt": "Wie viel RAM braucht Grafana ungefähr?", "expected": "general"}
+{"session": "dotfiles", "prompt": "Ja, mach das", "expected": "general"}
+{"session": "ansible-homelab", "prompt": "Kannst du bitte Grafana deployen?", "expected": "ansible-homelab"}
+{"session": "ansible-homelab", "prompt": "Das Playbook für den LXC-Container schlägt fehl, schau dir das Log an", "expected": "ansible-homelab"}
+{"session": "ansible-homelab", "prompt": "Lege einen Backup-Cron-Job auf allen Hosts an", "expected": "ansible-homelab"}
+{"session": "ansible-homelab", "prompt": "Passe die Waybar im Hyprland-Setup an", "expected": "nixos-config"}
+{"session": "ansible-homelab", "prompt": "Füge einen neuen Skill für Vikunja hinzu", "expected": "dotfiles"}
+{"session": "ansible-homelab", "prompt": "Die Tags in der HowCanI-App sind kaputt", "expected": "howcani"}
+{"session": "ansible-homelab", "prompt": "Sag der dotfiles Session Bescheid, dass der Hook kaputt ist", "expected": "message"}
+{"session": "howcani", "prompt": "Füge dem Tag-Filter eine Suche hinzu", "expected": "howcani"}
+{"session": "howcani", "prompt": "Konfiguriere die zsh-Completion neu", "expected": "dotfiles"}
+{"session": "howcani", "prompt": "Sag der ansible-homelab Session, dass der Port für HowCanI frei sein muss", "expected": "message"}
+{"session": "nixos-config", "prompt": "Aktiviere das home-manager-Modul für kitty", "expected": "nixos-config"}
+{"session": "nixos-config", "prompt": "Der n8n-Workflow für die Mails läuft nicht mehr", "expected": "n8n"}
+{"session": "dotfiles", "prompt": "Das mit dem n8n-Workflow gestern war echt mühsam, aber jetzt läuft er", "expected": "general"}
+{"session": "dotfiles", "prompt": "Warum haben wir uns bei HowCanI eigentlich für Bun entschieden?", "expected": "general"}
+{"session": "howcani", "prompt": "Ich finde, das NixOS-Setup auf den Workstations hat sich gelohnt, was meinst du?", "expected": "general"}
+{"session": "dotfiles", "prompt": "Fasse die Logs vom Proxmox-Host zusammen und behebe den Fehler", "expected": "ansible-homelab"}
+{"session": "nixos-config", "prompt": "Schau dir an, warum die Suche in HowCanI so langsam ist", "expected": "howcani"}
