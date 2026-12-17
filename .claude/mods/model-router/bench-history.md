@@ -21,3 +21,7 @@ Every model that took part, best first. Numbers compare only within one run: pro
 | dropped | microsoft/microsoft-decision-1 | 252 | 47% | 43% | 10% | 30% | 52% | 18% | 94% | 408ms | 513ms | $0.0044 |
 | rejected | parallel/decisions-fast | 252 | 46% | 8% | 46% | 39% | 45% | 15% | 96% | 772ms | 1020ms | $0.252 |
 | failed | liquid/d1.1 | 0 | - | - | - | - | - | - | - | - | - | $0 |
+
+## 2026-12-17, change by hand
+
+`perplexity/pplx-decider-flash-v1.2` left the top 3 because OpenRouter retires it on 2026-12-28. `baseten/mammoth-1`, fourth in the last run, took its place.

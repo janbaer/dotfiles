@@ -5,6 +5,7 @@ This file describes all changes to the mods in this directory. Versions are the 
 ## 2026-12-17
 ---
 
+- model-router: `baseten/mammoth-1` replaces `perplexity/pplx-decider-flash-v1.2` in the top 3 of the bench. OpenRouter retires flash on 2026-12-28, and a top-3 model without an answer stops every run.
 - model-router 0.2.2: The decision model is now `perplexity/pplx-decider-v1.2`, second in a bench of 15 models and better than the winner on prompts that need Opus or Fable (54 of 72 right against 36). It is less sure of itself, so a model is suggested from confidence 0.4; the effort still needs 0.6. Model, thresholds and timeout now live in `config.json`, which the hook and the bench share.
 - model-router 0.2.2, project-guard 0.2.2: `bench.sh` compares new models with the top 3 and the active model instead of an ever-growing list. `candidates.txt` keeps the best three, `bench-history.md` records who took part, when and with which result. The active model never changes by itself.
 - project-guard 0.2.2: The bench now builds its requests with the code of the hook, through `bun`. `gojq` had sorted the choices, which changes the answers, so the guard numbers measured before this version do not hold. Measured again, `typesafe/jev-1.16` leads, and the guard is back on it.
