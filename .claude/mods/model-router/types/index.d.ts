@@ -6,6 +6,7 @@ export type Route = {
   isDecided: boolean
   pending: Decision | null
   suggestion: string | null
+  failure: string | null
   model: string | null
   effort: Effort | null
   base: string | null

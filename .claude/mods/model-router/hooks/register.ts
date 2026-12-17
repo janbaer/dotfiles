@@ -12,6 +12,7 @@ const route = atom({ plugin: 'model-router', key: 'route' } as const, {
   isDecided: false,
   pending: null,
   suggestion: null,
+  failure: null,
   model: null,
   effort: null,
   base: null,
@@ -27,20 +28,24 @@ async function mode($: EngineInterface): Promise<Mode> {
 }
 
 async function showStatus($: EngineInterface, detail?: string) {
-  const { suggestion, isDecided } = await read($, route)
+  const { suggestion, failure, isDecided } = await read($, route)
   const parts = [`Modus: ${(await mode($)) === 'auto' ? 'auto' : 'manuell'}`]
   if (isDecided) parts.push(`Vorschlag: ${suggestion ?? 'keiner'}`)
+  if (failure) parts.push(failure)
   if (detail) parts.push(detail)
   $.ui.status(parts.join(' · '))
 }
 
 async function readConfig($: EngineInterface): Promise<Config> {
-  return JSON.parse(await $.fs.read(`${$.plugin.root}/config.json`))
+  const config = JSON.parse(await $.fs.read(`${$.plugin.root}/config.json`))
+  const missing = ['model', 'minModelConfidence', 'minEffortConfidence', 'timeoutMs'].filter(key => config[key] === undefined)
+  if (missing.length) throw new Error(`${missing.join(', ')} fehlt in config.json`)
+  return config
 }
 
-async function decide($: EngineInterface, config: Config, prompt: string): Promise<Decision | null> {
+async function decide($: EngineInterface, config: Config, prompt: string): Promise<Decision> {
   const key = await $.env.get('OPENROUTER_API_KEY')
-  if (!key) return null
+  if (!key) throw new Error('OPENROUTER_API_KEY fehlt')
   const questions = JSON.parse(await $.fs.read(`${$.plugin.root}/criteria.json`))
   const request = $.http.fetch('https://openrouter.ai/api/alpha/decisions', {
     method: 'POST',
@@ -48,10 +53,11 @@ async function decide($: EngineInterface, config: Config, prompt: string): Promi
     body: JSON.stringify(buildRequest(config.model, questions, prompt)),
   })
   const res = await Promise.race([request, $.clock.sleep(config.timeoutMs).then(() => null)])
-  if (!res?.ok) return null
+  if (!res) throw new Error(`${config.model} antwortet nicht (Timeout)`)
+  if (!res.ok) throw new Error(`${config.model} antwortet nicht (HTTP ${res.status})`)
   const answers = JSON.parse(res.text).answers
   const { model, effort } = answers ?? {}
-  if (!model?.choice) return null
+  if (!model?.choice) throw new Error(`${config.model} liefert keine Auswahl`)
   const hasEffort = effort?.choice && effort.choice in questions.effort.criteria && effort.confidence >= config.minEffortConfidence
   return {
     choice: model.choice,
@@ -117,11 +123,15 @@ export const register: Register = on => {
     await update($, route, r => ({ ...r, isDecided: true }))
     if (e.command) return next(e)
 
-    const config = await readConfig($).catch(() => null)
-    if (!config) return next(e)
-    const decision = await decide($, config, e.text).catch(() => null)
-    if (!SESSION_MESSAGE.test(e.text)) await logDecision($, config.model, decision, e.text).catch(() => {})
-    if (decision && decision.confidence >= config.minModelConfidence) {
+    const fail = async (error: unknown) => {
+      const failure = `Router wirkungslos: ${error instanceof Error ? error.message : String(error)}`
+      await update($, route, r => ({ ...r, failure }))
+      return null
+    }
+    const config = await readConfig($).catch(fail)
+    const decision = config && (await decide($, config, e.text).catch(fail))
+    if (config && !SESSION_MESSAGE.test(e.text)) await logDecision($, config.model, decision, e.text).catch(() => {})
+    if (config && decision && decision.confidence >= config.minModelConfidence) {
       await update($, route, r => ({ ...r, pending: decision, suggestion: decision.choice }))
     }
     await showStatus($)

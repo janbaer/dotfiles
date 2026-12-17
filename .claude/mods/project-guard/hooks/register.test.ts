@@ -4,11 +4,13 @@ const PROJECTS = JSON.stringify([
   { folder: 'dotfiles', description: 'Config' },
   { folder: 'ansible-homelab', description: 'Playbooks' },
 ])
+const QUESTION = JSON.stringify({ model: 'm', minConfidence: 0.6, timeoutMs: 3000, instructions: 'x', criteria: {} })
 const RUN = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
 
 type Options = {
   enabled?: boolean
   projects?: string
+  question?: string
   fails?: 'repo' | 'store' | 'state.get' | 'state.set'
   downstreamFails?: boolean
   model?: { choice: string; confidence: number } | 'error'
@@ -18,6 +20,7 @@ function setup(on: any, answers: (string | 'esc')[], options: Options = {}) {
   const { enabled = true, projects = PROJECTS, fails, downstreamFails = false, model = { choice: 'ansible-homelab', confidence: 0.9 } } = options
   const asked: string[] = []
   const logged: string[] = []
+  const statuses: string[] = []
   const calls = { downstream: 0, injected: 0 }
   const fail = (event: string) => () => {
     calls.injected++
@@ -31,13 +34,13 @@ function setup(on: any, answers: (string | 'esc')[], options: Options = {}) {
   mock.clock(on)
   on('http.fetch', () => ({
     value:
-      model === 'error'
+      options.model === 'error'
         ? { ok: false, status: 500, text: '' }
-        : { ok: true, status: 200, text: JSON.stringify({ answers: { topic: model } }) },
+        : { ok: true, status: 200, text: JSON.stringify({ answers: { topic: options.model ?? model } }) },
   }))
   on('session.repo', fails === 'repo' ? fail('session.repo') : () => ({ value: { root: '/home/x/Projects/dotfiles', remote: null, internal: false } }))
   on('fs.read', (_: unknown, e: any) => ({
-    value: String(e.path).endsWith('question.json') ? JSON.stringify({ model: 'm', minConfidence: 0.6, timeoutMs: 3000, instructions: 'x', criteria: {} }) : projects,
+    value: String(e.path).endsWith('question.json') ? (options.question ?? QUESTION) : projects,
   }))
   on('tool.call', (_: unknown, e: any) => {
     if (e.tool !== 'AskUserQuestion') return undefined
@@ -56,7 +59,11 @@ function setup(on: any, answers: (string | 'esc')[], options: Options = {}) {
     if (downstreamFails) throw new Error('downstream failed')
     return { text: e.text, context: e.context }
   })
-  return { asked, logged, calls }
+  on('ui.status', (_: unknown, e: any) => {
+    statuses.push(JSON.stringify(e))
+    return { value: undefined }
+  })
+  return { asked, logged, statuses, calls }
 }
 
 test('cancel drops the prompt', async ($, on) => {
@@ -111,6 +118,7 @@ test('a broken project list lets the prompt through once', async ($, on) => {
   expect(result.text).toBe('run ansible now')
   expect(seen.asked).toHaveLength(0)
   expect(seen.calls.downstream).toBe(1)
+  expect(seen.statuses.at(-1)).toContain('Project guard wirkungslos')
 })
 
 for (const fails of ['repo', 'store'] as const) {
@@ -167,3 +175,21 @@ pass('an unsure decision passes', { model: { choice: 'ansible-homelab', confiden
 pass('a failing decision model passes', { model: 'error' })
 
 pass('a session of an unknown project is never asked', { projects: JSON.stringify([{ folder: 'other', description: 'x' }]) })
+
+test('a failing decision model shows in the status until it answers again', async ($, on) => {
+  const options: Options = { model: 'error' }
+  const seen = setup(on, ['Hier weiter'], options)
+  await $.prompt.submit({ text: 'run ansible now', ...RUN })
+  expect(seen.statuses.at(-1)).toContain('Project guard wirkungslos: m antwortet nicht (HTTP 500)')
+  options.model = { choice: 'general', confidence: 0.9 }
+  await $.prompt.submit({ text: 'run ansible now', ...RUN })
+  expect(seen.statuses.at(-1)).not.toContain('wirkungslos')
+})
+
+test('a misspelled threshold shows in the status and lets the prompt through', async ($, on) => {
+  const seen = setup(on, ['Abbrechen'], { question: QUESTION.replace('minConfidence', 'minConfidenc') })
+  const result = await $.prompt.submit({ text: 'run ansible now', ...RUN })
+  expect(result.text).toBe('run ansible now')
+  expect(seen.asked).toHaveLength(0)
+  expect(seen.statuses.at(-1)).toContain('Project guard wirkungslos: minConfidence fehlt in question.json')
+})

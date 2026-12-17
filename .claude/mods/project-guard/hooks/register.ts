@@ -26,18 +26,27 @@ async function log($: EngineInterface, ...fields: string[]) {
   })
 }
 
-async function classify($: EngineInterface, question: Question, projects: Project[], current: string, text: string): Promise<Decision | null> {
+async function classify($: EngineInterface, question: Question, projects: Project[], current: string, text: string): Promise<Decision> {
   const key = await $.env.get('OPENROUTER_API_KEY')
-  if (!key) return null
+  if (!key) throw new Error('OPENROUTER_API_KEY fehlt')
   const request = $.http.fetch('https://openrouter.ai/api/alpha/decisions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(buildRequest(question, projects, current, text)),
   })
   const res = await Promise.race([request, $.clock.sleep(question.timeoutMs).then(() => null)])
-  if (!res?.ok) return null
+  if (!res) throw new Error(`${question.model} antwortet nicht (Timeout)`)
+  if (!res.ok) throw new Error(`${question.model} antwortet nicht (HTTP ${res.status})`)
   const topic = JSON.parse(res.text).answers?.topic
-  return topic?.choice ? { choice: topic.choice, confidence: topic.confidence } : null
+  if (!topic?.choice) throw new Error(`${question.model} liefert keine Auswahl`)
+  return { choice: topic.choice, confidence: topic.confidence }
+}
+
+async function readQuestion($: EngineInterface): Promise<Question> {
+  const question = JSON.parse(await $.fs.read(`${$.plugin.root}/question.json`))
+  const missing = ['model', 'minConfidence', 'timeoutMs', 'instructions', 'criteria'].filter(key => question[key] === undefined)
+  if (missing.length) throw new Error(`${missing.join(', ')} fehlt in question.json`)
+  return question
 }
 
 type Verdict = { drop: string } | { context: string } | null
@@ -48,9 +57,8 @@ async function check($: EngineInterface, text: string): Promise<Verdict> {
   const current = await currentFolder($)
   if (!projects.some(project => project.folder === current)) return null
 
-  const question: Question = JSON.parse(await $.fs.read(`${$.plugin.root}/question.json`))
+  const question = await readQuestion($)
   const decision = await classify($, question, projects, current, text)
-  if (!decision) return null
   const target = projects.find(project => project.folder === decision.choice)
   const foreign = target && target.folder !== current && decision.confidence >= question.minConfidence
   if (!foreign || (await read($, guard)).silenced.includes(target.folder)) return null
@@ -91,7 +99,12 @@ export const register: Register = on => {
 
   on('prompt.submit', async ($, e, next) => {
     if (e.origin.kind !== 'composer' || e.command) return next(e)
-    const verdict = await check($, e.text).catch(() => null)
+    let failure: string | undefined
+    const verdict = await check($, e.text).catch(error => {
+      failure = `Project guard wirkungslos: ${error instanceof Error ? error.message : String(error)}`
+      return null
+    })
+    $.ui.status(failure)
     if (!verdict) return next(e)
     if ('drop' in verdict) return verdict
     return next({ ...e, context: [...(e.context ?? []), verdict.context] })
