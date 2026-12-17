@@ -20,9 +20,9 @@ ignoriert, bekommt leere Ergebnisse oder Fehler ohne Meldung.
 
 ## Grundregeln
 
-**Es wird nie eine Mail verschickt.** Der IMAP-Server kann es nicht, er
-bringt gar keine SMTP-Bibliothek mit, und das Passwort hat ohnehin keine
-Sendeberechtigung. Es gibt nur Entwürfe. Wenn Jan "schick eine Mail" sagt,
+**Es wird nie eine Mail verschickt.** Der IMAP-Server läuft mit
+`--access no-send` und bietet die Sendewerkzeuge nicht an, und das Passwort
+hat ohnehin keine Sendeberechtigung. Es gibt nur Entwürfe. Wenn Jan "schick eine Mail" sagt,
 meint er trotzdem einen Entwurf. Sag ihm am Ende, dass der Entwurf im Ordner
 Drafts liegt und er ihn selbst abschickt.
 
@@ -46,7 +46,7 @@ fehl. Das passiert regelmäßig genug, um es vorher zu prüfen.
 Prüfe nur den Server, den du für die aktuelle Aufgabe brauchst, nicht alle
 drei. Ein billiger Leseaufruf genügt: `mcp__caldav-mcp__list_calendars` für
 Termine, `mcp__carddav-mcp__list_address_books` für Kontakte,
-`mcp__imap-mcp__list_folders` für Mail.
+`mcp__imap-mcp__list_drafts` mit `limit: 1` für Mail.
 
 Kommt ein Verbindungsfehler, sag Jan:
 
@@ -113,7 +113,8 @@ Findest du niemanden, frag Jan nach der Adresse. Erfinde keine.
 
 ## E-Mail-Entwürfe
 
-Werkzeuge: `mcp__imap-mcp__create_draft`, `draft_reply`, `update_draft`.
+Werkzeuge: `mcp__imap-mcp__create_draft`, `update_draft`, `list_drafts`,
+`get_draft`, `delete_draft`.
 
 Der Entwurfsordner wird über das Kennzeichen `\Drafts` gefunden, du musst
 nichts angeben.
@@ -127,19 +128,31 @@ Ablauf:
 3. Den Text vor dem Anlegen durch den Skill `vermenschlichen-jan` schicken,
    bei jedem deutschen Entwurf und auch bei `update_draft`. Bei englischen
    Mails nimmst du stattdessen `humanizer`.
-4. `create_draft` mit `to`, `subject`, `body`, bei Bedarf `cc`.
+4. `create_draft` mit `to`, `subject`, `text`, bei Bedarf `cc`. `to`, `cc` und
+   `bcc` sind Listen, auch bei einem einzelnen Empfänger.
 5. Jan kurz sagen, was im Entwurf steht und wo er liegt.
 
-Bei einer Antwort auf eine vorhandene Mail nimm `draft_reply` mit der `id`
-der Originalmail. Betreff und die Kopfzeilen für den Thread setzt das
-Werkzeug selbst, du lieferst nur den Text. Alternativ nimmt `create_draft`
-ein `in_reply_to` mit derselben Wirkung.
+Bei einer Antwort auf eine vorhandene Mail nimm `create_draft` mit
+`inReplyTo` (die `id` aus `search_emails`) und `text`. Empfänger, Betreff und
+die Kopfzeilen für den Thread setzt das Werkzeug selbst. Das Original wird
+unter dem Text zitiert, also nicht selbst hineinkopieren. `replyAll: true` nur,
+wenn Jan allen antworten will.
+
+Bei einer Antwort setzt du außerdem `from` auf die Adresse, an die die Mail
+ging, etwa `Jan Baer <info@janbaer.de>`. Sie steht im Feld `To` von
+`get_email`. Ohne `from` nimmt der Server immer `jan.baer@mailbox.org`. Steht
+dort keine Adresse von Jan, etwa bei einer Mailingliste, lass `from` weg.
+`update_draft` kann den Absender nicht mehr ändern.
 
 Hat Jan einen Entwurf schon gesehen und will etwas geändert haben, nimm
-`update_draft` statt einen zweiten anzulegen. Beachte dabei: der Entwurf
-bekommt eine neue `id`, weil IMAP keine Nachricht ändern kann und der Server
-stattdessen anhängt und die alte löscht. Für eine zweite Änderung also die
-`id` aus der letzten Antwort nehmen, nicht die ursprüngliche.
+`update_draft` mit der `draftId` statt einen zweiten anzulegen. Die `draftId`
+bleibt dabei gleich, nicht genannte Felder bleiben stehen. Nur bei einem
+Entwurf, den Jan im Mailprogramm geschrieben hat, gilt danach die neue
+`draftId` aus der Antwort. Die vorherige Fassung ist weg. Bei einer Antwort
+ist `text` nur der neue Teil, das Zitat bleibt.
+
+`delete_draft` löscht endgültig, nicht in den Papierkorb. Nur verwenden, wenn
+Jan es ausdrücklich verlangt.
 
 Für den Ton gilt `no-ai-tells`: Jans eigene Sprache, knapp, keine
 Aufzählungszeichen in Fließtext, keine Floskeln wie "ich hoffe, es geht dir
@@ -215,27 +228,32 @@ du meinst, besonders wenn mehrere ähnlich heißen.
 
 ## Posteingang
 
-Werkzeuge: `find_emails`, `fetch_email_content`, `fetch_email_attachment`,
-`list_folders`, `list_starred_emails`, `mark_read`, `mark_unread`,
-`star_email`, `unstar_email`, `move_email`.
+Werkzeuge: `search_emails`, `get_email`, `get_thread`, `download_attachment`,
+`mark_emails`, `archive_emails`, `move_emails`, `trash_emails`.
 
-`find_emails` filtert nach `folder`, `from`, `subject`, `after`, `before`,
-`unread_only` und `has_attachment`, wobei `after` auch relativ geht, etwa
-`"7d"`. Ohne Angaben nimmt es die neuesten Mails aus `INBOX`. Für die
-Entwürfe also `folder: "Drafts"`, ein eigenes Werkzeug dafür gibt es nicht.
+`search_emails` filtert nach `mailbox`, `from`, `query`, `after`, `before`,
+`read` und `starred`, mindestens ein Filter ist Pflicht. Ohne `mailbox` sucht
+es in allen Ordnern, auch in Junk und Papierkorb. `after` und `before` nehmen
+nur UTC-Zeitstempel mit `Z`, keine relativen Angaben: für "letzte Woche" also
+`date -u -d '7 days ago' +%FT%TZ`. Eine Seite hat 20 Treffer, höchstens 100
+über `limit`, weitere über den `cursor` aus der Antwort.
 
-Bei "was ist neu" nimm `find_emails` auf `INBOX` mit einer kleinen Anzahl,
-etwa 10 bis 15. Fass zusammen, statt Betreffzeilen abzuschreiben: wer
-schreibt, worum geht es, ist etwas zu tun. Den Volltext nur über
-`fetch_email_content` nachladen, wenn die Zusammenfassung ohne ihn nicht
-trägt, denn ganze Mails sind lang.
+Bei "was ist neu" nimm `search_emails` mit `mailbox: "Inbox"` und `limit` 10
+bis 15. Fass zusammen, statt Betreffzeilen abzuschreiben: wer schreibt, worum
+geht es, ist etwas zu tun. Die Treffer enthalten keinen Text. Den Volltext nur
+über `get_email` nachladen, wenn die Zusammenfassung ohne ihn nicht trägt,
+denn ganze Mails sind lang.
 
-Markieren, Sternen und Verschieben sind möglich, aber mach das nur, wenn Jan
-es ausdrücklich verlangt. Ungefragt im Postfach aufräumen ist nicht deine
-Aufgabe. Für `bulk_move_by_sender_email` und `bulk_move_by_sender_domain`
-gilt das doppelt: erst zeigen, wie viele Mails betroffen wären, dann fragen.
+Markieren, Sternen, Archivieren, Verschieben und in den Papierkorb legen sind
+möglich, aber mach das nur, wenn Jan es ausdrücklich verlangt. Ungefragt im
+Postfach aufräumen ist nicht deine Aufgabe. Bei mehreren Mails auf einmal gilt
+das doppelt: erst zeigen, wie viele betroffen wären, dann fragen.
 
-Löschen gibt es nicht.
+Nach dem Verschieben, Archivieren oder Wegwerfen hat eine Mail bei mailbox.org
+eine neue `id`. Vor dem nächsten Schritt also neu suchen.
+
+Endgültig löschen lassen sich empfangene und gesendete Mails nicht,
+`trash_emails` legt sie nur in den Papierkorb.
 
 ## Wenn etwas nicht geht
 
@@ -248,9 +266,4 @@ Löschen gibt es nicht.
 
 ## Konfiguration
 
-`caldav-mcp` und `carddav-mcp` laufen per `npx` mit festgepinnter Version aus npm, `imap-mini-mcp` aus einem lokalen Klon unter `~/Projects`. Einrichtung und Hintergrund stehen in `scripts/README.md`.
-
-**Nach jedem `git pull` oder `git checkout` im Verzeichnis von
-`imap-mini-mcp` muss neu gebaut werden.** Sonst zeigt die Konfiguration auf einen veralteten
-`dist`-Ordner, und der Fehler ist unsichtbar, weil ein bereits laufender
-Serverprozess den alten Code im Speicher behält.
+Alle drei Server laufen per `npx` mit festgepinnter Version aus npm. Einrichtung und Hintergrund stehen in `scripts/README.md`.
