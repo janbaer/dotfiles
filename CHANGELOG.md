@@ -8,6 +8,7 @@ This file describes all changes in the project.
 - Adapt the mail skills to `imap-mcp` from npm, which replaces the local `imap-mini-mcp` clone and has different tool names. The new server is able to send mail, so it has to keep running with `--access no-send`
 - Send replies from the address the mail was sent to, because the server otherwise always uses the mailbox.org login
 - Let `mailbox-assistent` run `vermenschlichen-jan` on German drafts again, which `disable-model-invocation` had blocked
+- Let the `project-guard` mod judge the task instead of project names, because it stopped messages to other sessions and missed tasks that name no project. Every prompt in a known project's session now goes to OpenRouter
 
 ## 2026-12-16
 ---
