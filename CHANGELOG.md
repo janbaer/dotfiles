@@ -9,6 +9,7 @@ This file describes all changes in the project.
 - Send replies from the address the mail was sent to, because the server otherwise always uses the mailbox.org login
 - Let `mailbox-assistent` run `vermenschlichen-jan` on German drafts again, which `disable-model-invocation` had blocked
 - Let the `project-guard` mod judge the task instead of project names, because it stopped messages to other sessions and missed tasks that name no project. Every prompt in a known project's session now goes to OpenRouter
+- Compare new decision models for the `model-router` and `project-guard` mods with the best three only, because the list and the cost of a bench run kept growing. The router moves to `pplx-decider-v1.2`, which recognizes hard prompts more often (#39)
 
 ## 2026-12-16
 ---
