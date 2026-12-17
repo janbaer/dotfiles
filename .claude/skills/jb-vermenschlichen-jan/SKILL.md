@@ -1,7 +1,6 @@
 ---
 name: vermenschlichen-jan
 description: "Jans Ergänzung zum vermenschlichen-Skill: prüft deutsche Texte auf KI-Spuren und entschärft sie. Wird zusammen mit vermenschlichen aufgerufen. Für englische Texte stattdessen humanizer."
-disable-model-invocation: true
 ---
 
 # vermenschlichen: Jans Regeln obendrauf
