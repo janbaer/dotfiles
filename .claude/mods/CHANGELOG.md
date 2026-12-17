@@ -5,6 +5,9 @@ This file describes all changes to the mods in this directory. Versions are the 
 ## 2026-12-17
 ---
 
+- model-router 0.2.2: The decision model is now `perplexity/pplx-decider-v1.2`, second in a bench of 15 models and better than the winner on prompts that need Opus or Fable (54 of 72 right against 36). It is less sure of itself, so a model is suggested from confidence 0.4; the effort still needs 0.6. Model, thresholds and timeout now live in `config.json`, which the hook and the bench share.
+- model-router 0.2.2, project-guard 0.2.2: `bench.sh` compares new models with the top 3 and the active model instead of an ever-growing list. `candidates.txt` keeps the best three, `bench-history.md` records who took part, when and with which result. The active model never changes by itself.
+- project-guard 0.2.2: The bench now builds its requests with the code of the hook, through `bun`. `gojq` had sorted the choices, which changes the answers, so the guard numbers measured before this version do not hold. Measured again, `typesafe/jev-1.16` leads, and the guard is back on it.
 - model-router 0.2.1: The decision model is now `perplexity/guardian-1-decider`. In the bench it picks the expected model for 69% of the prompts, jev-1.14 for 58%, mostly because it suggests a too small model less often.
 - project-guard 0.2.1: Uses `perplexity/guardian-1-decider` too, so both mods run on the same decision model. The bench shows no difference to jev-1.16.
 - project-guard 0.2.0: The guard no longer looks for project names in the prompt. A decision model on OpenRouter judges which project the task belongs to, so "deploy Grafana" in the wrong session is caught and "tell the ansible session" is not. Every prompt in a known project's session is now sent to OpenRouter and waits for the answer (3 s at most); `bench.sh` measures the guard against `dataset.jsonl`, and only alarms are logged.

@@ -1,6 +1,6 @@
 {
   "name": "project-guard",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Asks before a prompt goes to the wrong project session: a decision model on OpenRouter judges which project the task belongs to. Messages to another session pass. Every prompt in a known project's session is sent to OpenRouter. Known edge: on a session's first prompt model-router may already have spent its decision when the guard cancels; hook order between mods is unverified.",
   "types": "./types/index.d.ts"
 }

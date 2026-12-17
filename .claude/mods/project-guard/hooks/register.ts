@@ -1,9 +1,8 @@
 import { atom, read, update, type EngineInterface, type Register } from 'claude-code'
 import type { Guard } from '../types'
+import { buildRequest, type Project, type Question } from './request'
 
-type Project = { folder: string; description: string }
 type Decision = { choice: string; confidence: number }
-type Question = { model: string; minConfidence: number; timeoutMs: number; instructions: string; criteria: Record<string, string> }
 
 const CONTINUE = 'Hier weiter'
 const CANCEL = 'Abbrechen'
@@ -33,17 +32,7 @@ async function classify($: EngineInterface, question: Question, projects: Projec
   const request = $.http.fetch('https://openrouter.ai/api/alpha/decisions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: question.model,
-      state: `Session project: ${current}\nPrompt: ${text}`,
-      questions: {
-        topic: {
-          type: 'choice',
-          instructions: question.instructions,
-          criteria: { ...Object.fromEntries(projects.map(project => [project.folder, project.description])), ...question.criteria },
-        },
-      },
-    }),
+    body: JSON.stringify(buildRequest(question, projects, current, text)),
   })
   const res = await Promise.race([request, $.clock.sleep(question.timeoutMs).then(() => null)])
   if (!res?.ok) return null

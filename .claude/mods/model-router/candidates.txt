@@ -1,15 +1,3 @@
-perplexity/guardian-1-decider
-typesafe/jev-1.14
-typesafe/jev-1.16
-perplexity/pplx-decider-v1.2
 perplexity/pplx-decider-flash-v1.2
-liquid/d1-ultra
-liquid/d1.1
-baseten/joey-1
-baseten/mammoth-1
-microsoft/microsoft-decision-1
-parallel/decisions-fast:free
-nace-ai/drex-max
+perplexity/pplx-decider-v1.2
 morph/reflex
-google/gemini-decision-2
-nvidia/nemotron-3.5-decision-8b

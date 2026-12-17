@@ -1,13 +1,12 @@
 import { atom, read, update, type EngineInterface, type Register } from 'claude-code'
 import type { Decision, Effort, Route } from '../types'
+import { buildRequest } from './request'
 
-const ROUTER_MODEL = 'perplexity/guardian-1-decider'
-const MIN_CONFIDENCE = 0.6
-const TIMEOUT_MS = 3000
 const LOG_PROMPT_CHARS = 2000
 const SESSION_MESSAGE = /^\s*<(agent-message|task-notification|cross-session-message)\b/
 
 type Mode = 'auto' | 'manual'
+type Config = { model: string; minModelConfidence: number; minEffortConfidence: number; timeoutMs: number }
 
 const route = atom({ plugin: 'model-router', key: 'route' } as const, {
   isDecided: false,
@@ -35,27 +34,25 @@ async function showStatus($: EngineInterface, detail?: string) {
   $.ui.status(parts.join(' · '))
 }
 
-async function decide($: EngineInterface, prompt: string): Promise<Decision | null> {
+async function readConfig($: EngineInterface): Promise<Config> {
+  return JSON.parse(await $.fs.read(`${$.plugin.root}/config.json`))
+}
+
+async function decide($: EngineInterface, config: Config, prompt: string): Promise<Decision | null> {
   const key = await $.env.get('OPENROUTER_API_KEY')
   if (!key) return null
   const questions = JSON.parse(await $.fs.read(`${$.plugin.root}/criteria.json`))
   const request = $.http.fetch('https://openrouter.ai/api/alpha/decisions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: ROUTER_MODEL,
-      state: prompt,
-      questions: Object.fromEntries(
-        Object.entries(questions).map(([key, question]) => [key, { type: 'choice', ...(question as object) }]),
-      ),
-    }),
+    body: JSON.stringify(buildRequest(config.model, questions, prompt)),
   })
-  const res = await Promise.race([request, $.clock.sleep(TIMEOUT_MS).then(() => null)])
+  const res = await Promise.race([request, $.clock.sleep(config.timeoutMs).then(() => null)])
   if (!res?.ok) return null
   const answers = JSON.parse(res.text).answers
   const { model, effort } = answers ?? {}
   if (!model?.choice) return null
-  const hasEffort = effort?.choice && effort.choice in questions.effort.criteria && effort.confidence >= MIN_CONFIDENCE
+  const hasEffort = effort?.choice && effort.choice in questions.effort.criteria && effort.confidence >= config.minEffortConfidence
   return {
     choice: model.choice,
     confidence: model.confidence,
@@ -63,10 +60,10 @@ async function decide($: EngineInterface, prompt: string): Promise<Decision | nu
   }
 }
 
-async function logDecision($: EngineInterface, decision: Decision | null, prompt: string) {
+async function logDecision($: EngineInterface, model: string, decision: Decision | null, prompt: string) {
   const line = [
     new Date().toISOString(),
-    ROUTER_MODEL,
+    model,
     decision?.choice ?? 'error',
     decision?.confidence ?? 0,
     prompt.slice(0, LOG_PROMPT_CHARS).replace(/\s+/g, ' '),
@@ -120,9 +117,11 @@ export const register: Register = on => {
     await update($, route, r => ({ ...r, isDecided: true }))
     if (e.command) return next(e)
 
-    const decision = await decide($, e.text).catch(() => null)
-    if (!SESSION_MESSAGE.test(e.text)) await logDecision($, decision, e.text).catch(() => {})
-    if (decision && decision.confidence >= MIN_CONFIDENCE) {
+    const config = await readConfig($).catch(() => null)
+    if (!config) return next(e)
+    const decision = await decide($, config, e.text).catch(() => null)
+    if (!SESSION_MESSAGE.test(e.text)) await logDecision($, config.model, decision, e.text).catch(() => {})
+    if (decision && decision.confidence >= config.minModelConfidence) {
       await update($, route, r => ({ ...r, pending: decision, suggestion: decision.choice }))
     }
     await showStatus($)

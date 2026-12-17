@@ -1,0 +1,6 @@
+{
+  "model": "perplexity/pplx-decider-v1.2",
+  "minModelConfidence": 0.4,
+  "minEffortConfidence": 0.6,
+  "timeoutMs": 3000
+}
