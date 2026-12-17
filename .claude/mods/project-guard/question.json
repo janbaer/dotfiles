@@ -1,5 +1,5 @@
 {
-  "model": "typesafe/jev-1.16",
+  "model": "perplexity/guardian-1-decider",
   "minConfidence": 0.6,
   "timeoutMs": 3000,
   "instructions": "The user types a prompt into a coding session of the session project. Which project does the task in the prompt belong to? The user never names the session project itself, so a task that only fits another project belongs there. When unclear, pick general.",

@@ -5,6 +5,8 @@ This file describes all changes to the mods in this directory. Versions are the 
 ## 2026-12-17
 ---
 
+- model-router 0.2.1: The decision model is now `perplexity/guardian-1-decider`. In the bench it picks the expected model for 69% of the prompts, jev-1.14 for 58%, mostly because it suggests a too small model less often.
+- project-guard 0.2.1: Uses `perplexity/guardian-1-decider` too, so both mods run on the same decision model. The bench shows no difference to jev-1.16.
 - project-guard 0.2.0: The guard no longer looks for project names in the prompt. A decision model on OpenRouter judges which project the task belongs to, so "deploy Grafana" in the wrong session is caught and "tell the ansible session" is not. Every prompt in a known project's session is now sent to OpenRouter and waits for the answer (3 s at most); `bench.sh` measures the guard against `dataset.jsonl`, and only alarms are logged.
 
 ## 2026-12-12

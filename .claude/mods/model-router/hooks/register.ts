@@ -1,7 +1,7 @@
 import { atom, read, update, type EngineInterface, type Register } from 'claude-code'
 import type { Decision, Effort, Route } from '../types'
 
-const ROUTER_MODEL = 'typesafe/jev-1.14'
+const ROUTER_MODEL = 'perplexity/guardian-1-decider'
 const MIN_CONFIDENCE = 0.6
 const TIMEOUT_MS = 3000
 const LOG_PROMPT_CHARS = 2000
@@ -84,7 +84,7 @@ async function accept($: EngineInterface, decision: Decision, current: string): 
   const target = `Zu ${proposal} wechseln`
   const answer = await $.ui
     .ask(
-      `Jev schlägt ${proposal} statt ${current} vor (Sicherheit ${Math.round(decision.confidence * 100)} %). Für diese Session wechseln?`,
+      `Der Router schlägt ${proposal} statt ${current} vor (Sicherheit ${Math.round(decision.confidence * 100)} %). Für diese Session wechseln?`,
       { options: [target, `Bei ${current} bleiben`], header: 'Model-Router' },
     )
     .catch(() => null)
