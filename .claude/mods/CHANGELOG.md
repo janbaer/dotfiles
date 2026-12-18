@@ -2,6 +2,12 @@
 
 This file describes all changes to the mods in this directory. Versions are the `version` in each mod's `plugin.json`; an entry without a version left it unchanged.
 
+## 2026-12-18
+---
+
+- speak 0.11.0: While it speaks, the mod publishes who is heard in `$XDG_RUNTIME_DIR/claude-speak.voice` as one line `<female|male> <voice>`, for example `female Kore`, so a desktop card can show a matching figure. In council mode the line changes when the next voice is heard, not when its audio is written. `speak.sh` takes the gender as a new first field per line on stdin and needs an `nc` with `-U` and `-N` (OpenBSD netcat) for the switch; without it a toast says so and the line stays on the first voice.
+- speak 0.11.0: A speech stopped from outside, by a dictation or by another session that takes over, no longer shows an error, and the answers still waiting are dropped instead of being read into it.
+
 ## 2026-12-17
 ---
 

@@ -22,7 +22,7 @@ const GROUPS = [
   { name: 'male', title: 'Männlich', list: MALE, fallback: 'Charon' },
 ] as const
 
-const isMale = (voice: Voice) => MALE.includes(voice)
+export const isMale = (voice: Voice) => MALE.includes(voice)
 const voiceLabel = (voice: Voice) => `${isMale(voice) ? 'Männlich' : 'Weiblich'} (${voice})`
 
 const STYLES: Record<Style, { label: string; instructions: string }> = {
@@ -187,7 +187,8 @@ async function playOnce($: Engine, playback: Playback, config: Record<string, Sp
       const fallback = resolve(speaker === undefined ? undefined : speakers[speaker], active, style)
       const styled = STYLES[sample ? (sample.style ?? style) : fallback.style].instructions
       const instructions = language === 'en' ? styled : [styled, GERMAN_PRONUNCIATION].filter(Boolean).join(' ')
-      return [sample?.voice ?? fallback.voice, instructions, text].join(US)
+      const voice = sample?.voice ?? fallback.voice
+      return [isMale(voice) ? 'male' : 'female', voice, instructions, text].join(US)
     })
     .join('\n')
   if (!input) return
@@ -203,8 +204,12 @@ async function playOnce($: Engine, playback: Playback, config: Record<string, Sp
   let stderr = ''
   try {
     for await (const chunk of child) if (chunk.stream === 'stderr') stderr += chunk.text
-    const { code } = await child.result
-    if (code && playback.child === child) $.ui.toast(`Vorlesen fehlgeschlagen: ${stderr.trim() || `exit ${code}`}`)
+    const { code, signal } = await child.result
+    const isStopped = code === 143 || signal === 'SIGTERM'
+    if (isStopped && playback.child === child) playback.queue.length = 0
+    const hint = stderr.match(/^Hinweis: .+$/m)?.[0]
+    if (code && !isStopped && playback.child === child) $.ui.toast(`Vorlesen fehlgeschlagen: ${stderr.trim() || `exit ${code}`}`)
+    else if (hint && playback.child === child) $.ui.toast(`Vorlesen: ${hint}`)
   } catch (error) {
     if (playback.child === child) $.ui.toast(`Vorlesen fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`)
   } finally {

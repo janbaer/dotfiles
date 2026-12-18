@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
-import { REFRESH_INTERVAL_MILLISECONDS } from './register'
+import { isMale, REFRESH_INTERVAL_MILLISECONDS } from './register'
 
 declare const setTimeout: (callback: (value?: unknown) => void, ms: number) => unknown
 
@@ -7,10 +7,11 @@ const TURN = { durationMs: 1, isAborted: false, turnId: 't1', reason: 'answer' }
 const RUN = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
 
 const GERMAN = 'Sprich den gesamten Text durchgehend mit deutscher Aussprache und deutscher Satzmelodie, auch bei englischen Wörtern und wenn ein Satz mit einem englischen Wort beginnt.'
-const spoken = (text: string, voice = 'Kore', instructions = '') => [voice, [instructions, GERMAN].filter(Boolean).join(' '), text].join('\x1f')
+const gender = (voice: string) => (isMale(voice) ? 'male' : 'female')
+const spoken = (text: string, voice = 'Kore', instructions = '') => [gender(voice), voice, [instructions, GERMAN].filter(Boolean).join(' '), text].join('\x1f')
 
 const fields = (input?: string) => {
-  const [voice, instructions, text] = (input ?? '').split('\x1f')
+  const [, voice, instructions, text] = (input ?? '').split('\x1f')
   return { voice, instructions, text }
 }
 
@@ -50,6 +51,7 @@ test('speaks a finished answer only in auto mode, with the chosen voice', async 
   expect(spawns).toHaveLength(1)
   expect(argv).toEqual(['bash', expect.stringContaining('speak.sh'), ''])
   expect(input).toBe(spoken('Zweite Antwort.', 'Charon'))
+  expect(input?.split('\x1f')[0]).toBe('male')
   expect(status.at(-1)).toBe('Claude Sprachmodus: auto · Männlich (Charon)')
 })
 
@@ -355,6 +357,29 @@ test('a failing spawn is reported, not swallowed', async ($, on) => {
   await ui.unmount()
 })
 
+test('a hint of the script is shown although the speech succeeded', async ($, on) => {
+  const toasted = signal<string>()
+  mock.store(on)
+  mock.env(on, { OPENROUTER_TTS_API_KEY: 'sk-test' })
+  on('ui.status', () => ({ value: undefined }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  on('ui.toast', (_, e) => {
+    toasted.resolve(e.text)
+    return { value: undefined }
+  })
+  on('process.spawn', async function* () {
+    yield { stream: 'stderr', text: 'mpv: noise\nHinweis: nc fehlt\n' } as const
+    return { value: { code: 0, signal: null } }
+  })
+
+  await $.turn.complete({ ...TURN, answer: 'Hallo' })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'play' })
+
+  expect(await toasted.promise).toBe('Vorlesen: Hinweis: nc fehlt')
+  await ui.unmount()
+})
+
 test('a stop while the start is still pending cancels it', async ($, on) => {
   const gate = signal<void>()
   const spawns: unknown[] = []
@@ -488,6 +513,38 @@ test('an auto answer waits for a manual replay instead of cutting it', async ($,
   expect(events).toEqual([`start ${erste}`, `start ${erste}`, `end ${erste}`, `end ${erste}`, `start ${dritte}`, `end ${dritte}`])
 })
 
+test('a stop from outside is no failure and drops the waiting answers', async ($, on) => {
+  const gate = signal<void>()
+  const toasts: string[] = []
+  let spawned = 0
+  mock.store(on, { auto: true })
+  mock.env(on, { OPENROUTER_TTS_API_KEY: 'test' })
+  on('ui.status', () => ({ value: undefined }))
+  on('turn.complete', (_, e) => ({ text: e.answer }))
+  on('ui.toast', (_, e) => {
+    toasts.push(e.text)
+    return { value: undefined }
+  })
+  on('process.spawn', async function* () {
+    spawned++
+    await gate.promise
+    return { value: { code: 143, signal: null } }
+  })
+  const wait = () => new Promise(done => setTimeout(done, 50))
+
+  await $.turn.complete({ ...TURN, answer: 'Erste' })
+  await wait()
+  await $.turn.complete({ ...TURN, answer: 'Zweite' })
+  gate.resolve()
+  await wait()
+
+  expect(toasts).toEqual([])
+  expect(spawned).toBe(1)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect((await ui.find({ key: 'play' }))?.text).toBe('▶ Vorlesen')
+  await ui.unmount()
+})
+
 test('a setting changed in another session reaches the pane and the status line', async ($, on) => {
   const status: (string | undefined)[] = []
   const clock = mock.clock(on)
@@ -596,7 +653,7 @@ test('a speaker is announced by its say name unless the language is English', as
     await new Promise(done => setTimeout(done, 50))
   }
 
-  expect(inputs).toEqual([spoken('Entwickler: Ja.', 'Leda'), spoken('Entwickler: Ja.', 'Leda'), ['Leda', '', 'Developer: Ja.'].join('\x1f')])
+  expect(inputs).toEqual([spoken('Entwickler: Ja.', 'Leda'), spoken('Entwickler: Ja.', 'Leda'), ['female', 'Leda', '', 'Developer: Ja.'].join('\x1f')])
 })
 
 test('a speaker changed in the panel is stored, survives a new session and is used on the next play', async ($, on) => {

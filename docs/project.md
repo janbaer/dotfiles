@@ -6,7 +6,7 @@ Jan's personal dotfiles for his Linux (NixOS) and macOS machines: shell, termina
 
 - `.claude/skills/jb-*/`: Jan's own skills (Markdown prompts with YAML frontmatter). Other folders under `.claude/skills/` are external, git-ignored and pinned in `skills-lock.json`.
 - `.claude/rules/` (auto-loaded into every session), `.claude/agents/`, `.claude/commands/`, `.claude/hooks/`, `.claude/output-styles/`, `.claude/knowledge-base/`.
-- `.claude/mods/`: Claude Code mods in the local marketplace `jan-mods`. TypeScript on the Claude Code mod API (`hooks/register.ts(x)`), tests in `hooks/*.test.ts` run with `claude plugin test <mod>`, bash tests in `tests/*.test.sh`. Shared `.claude/mods/CHANGELOG.md`.
+- `.claude/mods/`: Claude Code mods in the local marketplace `jan-mods`. TypeScript on the Claude Code mod API (`hooks/register.ts(x)`), tests in `hooks/*.test.ts` run with `claude plugin test <mod>`, bash tests in `tests/*.test.sh`. Shared `.claude/mods/CHANGELOG.md`. `speak` needs `mpv`, `gojq` and an `nc` with `-U` and `-N` (OpenBSD netcat) on the host; `nc` only follows the voice in council mode. The NixOS hosts get it from the default system packages (`libressl` `nc`).
   - `project-guard` sends every prompt typed in a known project's session to a decision model on OpenRouter before it is submitted, and asks when the task belongs to another project. It waits 3 s at most and fails open: on a timeout, an error or a missing key the prompt goes through.
 - `bin/`: bash scripts. `.config/zsh/`: zsh config (`ZDOTDIR`). `CHANGELOG.md` at the root, dated entries.
 
