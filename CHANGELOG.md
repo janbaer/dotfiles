@@ -2,6 +2,13 @@
 
 This file describes all changes in the project.
 
+## 2026-12-18
+---
+
+- Let the `speak` mod tell which voice is heard, so the speech card on the desktop can show a male or female figure and follow the speakers of a council answer (#41)
+- Stop a running speech without an error when a dictation starts, and drop the answers still waiting, because they would be read into the recording (#41)
+- Keep two speeches from playing at the same time when `speak` is started again in quick succession (#41)
+
 ## 2026-12-17
 ---
 
