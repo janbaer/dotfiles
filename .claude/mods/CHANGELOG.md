@@ -2,6 +2,11 @@
 
 This file describes all changes to the mods in this directory. Versions are the `version` in each mod's `plugin.json`; an entry without a version left it unchanged.
 
+## 2026-12-19
+---
+
+- speak 0.11.1: The default voice is now Sulafat instead of Kore, and the council Developer speaks with Sulafat instead of Pulcherrima. A voice already chosen in the mod is kept.
+
 ## 2026-12-18
 ---
 

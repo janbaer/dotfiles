@@ -8,7 +8,7 @@ const RUN = { origin: { kind: 'composer' }, presentation: { isFullscreen: false,
 
 const GERMAN = 'Sprich den gesamten Text durchgehend mit deutscher Aussprache und deutscher Satzmelodie, auch bei englischen Wörtern und wenn ein Satz mit einem englischen Wort beginnt.'
 const gender = (voice: string) => (isMale(voice) ? 'male' : 'female')
-const spoken = (text: string, voice = 'Kore', instructions = '') => [gender(voice), voice, [instructions, GERMAN].filter(Boolean).join(' '), text].join('\x1f')
+const spoken = (text: string, voice = 'Sulafat', instructions = '') => [gender(voice), voice, [instructions, GERMAN].filter(Boolean).join(' '), text].join('\x1f')
 
 const fields = (input?: string) => {
   const [, voice, instructions, text] = (input ?? '').split('\x1f')
@@ -104,7 +104,7 @@ test('the pane switches mode and voice, and the choice survives in the store', a
 
   await ui.press({ key: 'manual' })
   await ui.press({ key: 'voice-female-next' })
-  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Laomedeia)')
+  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Vindemiatrix)')
   await ui.unmount()
 })
 
@@ -225,12 +225,12 @@ test('the target language goes to the script as a language code, auto sends none
   await $.turn.complete({ ...TURN, answer: 'Hallo' })
   const first = await $.command.run({ ...RUN, command: 'speak', args: 'language' })
   expect(first.text).toBe('Sprache: Deutsch')
-  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Kore) · Deutsch')
+  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Sulafat) · Deutsch')
   await $.command.run({ ...RUN, command: 'speak', args: '' })
   await new Promise(done => setTimeout(done, 50))
   await $.command.run({ ...RUN, command: 'speak', args: 'language' })
   await $.command.run({ ...RUN, command: 'speak', args: 'language' })
-  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Kore)')
+  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Sulafat)')
   await $.command.run({ ...RUN, command: 'speak', args: '' })
   await new Promise(done => setTimeout(done, 50))
 
@@ -248,9 +248,9 @@ test('/speak style cycles through the styles and shows it in the status', async 
 
   const first = await $.command.run({ ...RUN, command: 'speak', args: 'style' })
   expect(first.text).toBe('Stil: Ruhig')
-  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Kore) · Ruhig')
+  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Sulafat) · Ruhig')
   for (let i = 0; i < 4; i++) await $.command.run({ ...RUN, command: 'speak', args: 'style' })
-  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Kore)')
+  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Sulafat)')
 })
 
 test('the arrows step through a list, wrap around, and the voice reaches the script', async ($, on) => {
@@ -275,11 +275,11 @@ test('the arrows step through a list, wrap around, and the voice reaches the scr
   expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Männlich (Alnilam)')
 
   for (let i = 0; i < 8; i++) await ui.press({ key: 'voice-female-prev' })
-  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Zephyr)')
+  expect(status.at(-1)).toBe('Claude Sprachmodus: manuell · Weiblich (Callirrhoe)')
 
   await ui.press({ key: 'play' })
   await new Promise(done => setTimeout(done, 50))
-  expect(inputs[0]).toBe(spoken('Hallo.', 'Zephyr'))
+  expect(inputs[0]).toBe(spoken('Hallo.', 'Callirrhoe'))
   await ui.unmount()
 })
 
@@ -328,7 +328,7 @@ test('switching the voice while a sample plays restarts the sample with the new 
   await ui.press({ key: 'voice-male' })
   await new Promise(done => setTimeout(done, 50))
 
-  expect(inputs.map(input => fields(input).voice)).toEqual(['Kore', 'Laomedeia', 'Charon'])
+  expect(inputs.map(input => fields(input).voice)).toEqual(['Sulafat', 'Vindemiatrix', 'Charon'])
   expect((await ui.find({ key: 'voice-sample' }))?.text).toBe('■')
   release.resolve()
   await new Promise(done => setTimeout(done, 50))
@@ -571,7 +571,7 @@ test('a setting changed in another session reaches the pane and the status line'
 
   store.auto = true
   await clock.advance(REFRESH_INTERVAL_MILLISECONDS)
-  expect(status.at(-1)).toBe('Claude Sprachmodus: auto · Weiblich (Kore)')
+  expect(status.at(-1)).toBe('Claude Sprachmodus: auto · Weiblich (Sulafat)')
   expect((await ui.find({ key: 'auto' }))?.text).toMatch(/^●/)
   await ui.unmount()
 })
@@ -603,7 +603,7 @@ test('a speaker is read in its own voice and style, an unknown voice falls back 
 
   expect(input).toBe(
     [
-      spoken('Developer: Ja.', 'Kore', 'Sprich ruhig, gelassen und in angenehm langsamem Tempo.'),
+      spoken('Developer: Ja.', 'Sulafat', 'Sprich ruhig, gelassen und in angenehm langsamem Tempo.'),
       spoken('Security: Nein.', 'Puck'),
       spoken('Ziel: Frieden.'),
     ].join('\n'),

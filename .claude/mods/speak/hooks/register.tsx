@@ -5,7 +5,7 @@ import { toChunks, toSpeech } from './spoken'
 
 const PANE = 'speak'
 export const REFRESH_INTERVAL_MILLISECONDS = 5000
-const view = atom({ plugin: 'speak', key: 'view' } as const, { isAuto: false, voice: 'Kore', isPlaying: false, isPanelAuto: false, style: 'normal', language: 'auto', sampling: null, speakers: {}, tab: 'voice' } as View, {
+const view = atom({ plugin: 'speak', key: 'view' } as const, { isAuto: false, voice: 'Sulafat', isPlaying: false, isPanelAuto: false, style: 'normal', language: 'auto', sampling: null, speakers: {}, tab: 'voice' } as View, {
   shape: 'view-7',
 })
 
@@ -18,7 +18,7 @@ const VOICES = [...FEMALE, ...MALE]
 const SAMPLE = 'Hallo, so klinge ich. Der Build ist durchgelaufen, alle Tests sind grün.'
 
 const GROUPS = [
-  { name: 'female', title: 'Weiblich', list: FEMALE, fallback: 'Kore' },
+  { name: 'female', title: 'Weiblich', list: FEMALE, fallback: 'Sulafat' },
   { name: 'male', title: 'Männlich', list: MALE, fallback: 'Charon' },
 ] as const
 
@@ -100,7 +100,7 @@ async function settings($: Engine) {
   const [auto, voice, panel, style, language] = await Promise.all(['auto', 'voice', 'panel', 'style', 'language'].map(key => $.store.get(key)))
   return {
     isAuto: auto === true,
-    voice: typeof voice === 'string' && VOICES.includes(voice) ? voice : 'Kore',
+    voice: typeof voice === 'string' && VOICES.includes(voice) ? voice : 'Sulafat',
     isPanelAuto: panel === true,
     style: (typeof style === 'string' && Object.hasOwn(STYLES, style) ? style : 'normal') as Style,
     language: (typeof language === 'string' && Object.hasOwn(LANGUAGES, language) ? language : 'auto') as Language,
