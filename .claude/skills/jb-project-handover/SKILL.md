@@ -1,5 +1,6 @@
 ---
 name: project-handover
+disable-model-invocation: true
 description: "Create a handover documentation package for a software project Jan owns and hands over to colleagues or a successor: explore the code with subagents, interview the owner, write short Markdown pages (runbooks, known issues, recurring duties, architecture, access, decisions) and build a static HTML site with the bundled converter (Bun, no dependencies). Also updates an existing package after the project changed: it re-checks the pages against the diff since the documented snapshot and edits them in place. Works for Ansible and Terraform repositories, Kubernetes deployment code and JavaScript or TypeScript services alike. Use when Jan says he has to hand over a project, 'Übergabe', 'Nachfolger', 'handover docs', 'document this project for my colleagues', wants his knowledge about a repository written down for others, names a repository to hand over, or wants existing handover docs brought up to date ('aktualisieren', 'update the handover docs', 'is the documentation still current')."
 argument-hint: "<path to the project repository> | update [docs-dir] | build [docs-dir] | show [docs-dir]"
 ---

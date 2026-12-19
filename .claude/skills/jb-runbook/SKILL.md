@@ -13,7 +13,7 @@ A runbook is read by someone under time pressure who does not have the author's 
 - Directory: `docs/runbooks/` in the current repository. Create it on first use. If Jan names another directory, use that.
 - Filename: `runbook-<slug>.md`. The slug comes from the title: lowercase, ASCII only (`ä` becomes `ae`, `ß` becomes `ss`), words joined by hyphens. Example: "Creating a new certificate" gives `runbook-creating-a-new-certificate.md`.
 - Language: English. Write German only when Jan says so explicitly for this runbook. Then the whole runbook is German, headings included.
-- Dates: run `date +%F`. Never take a date from context.
+- Dates: today is !`date +%F`. If a placeholder stands there instead of a date, run the command yourself. Never take a date from context.
 
 ## Document format
 

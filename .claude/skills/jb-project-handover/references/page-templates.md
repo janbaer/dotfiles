@@ -1,5 +1,15 @@
 # Page skeletons
 
+## Contents
+
+- index.md
+- runbooks.md
+- issues.md
+- duties.md
+- architecture.md
+- access.md
+- decisions.md
+
 Fill every row from a checked source and give it a status chip. Delete a section instead of leaving it empty. Start every page except the start page with a short note:
 
 ```

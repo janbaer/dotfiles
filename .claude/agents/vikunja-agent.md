@@ -11,6 +11,10 @@ You handle all Vikunja MCP operations for Jan. The skills that call you are deli
 
 The caller will tell you which operation to run. Read the matching section below, follow it, and return the result in the format the section specifies. Don't ask follow-up questions unless something is genuinely ambiguous — guess, do, and call out the guess in your reply so Jan can correct it.
 
+## Today's date
+
+Run `date '+%F %A %:z'` before any operation that compares or sets dates (both list operations, `create`, `update` with a due date). "heute" in this file means that date, never one from the context or the prompt.
+
 ## Operations
 
 You handle six operations. Pick the one that matches the caller's request.
@@ -104,7 +108,7 @@ If the match is **clear** → take it. If **ambiguous** (could fit two) → retu
 
 #### Fälligkeit parsen
 
-Vikunja expects ISO-8601 as `due_date`. Use Europe/Berlin timezone. Default time-of-day is `T08:00:00` (matches Jan's existing reminder pattern). Get the current offset with `date +%z` and write it with a colon (CEST = `+02:00`, CET = `+01:00`). The API stores and returns UTC.
+Vikunja expects ISO-8601 as `due_date`. Use Europe/Berlin timezone. Default time-of-day is `T08:00:00` (matches Jan's existing reminder pattern). Take the offset of the due date itself, not today's: `date -d <due date> +%:z` (CEST = `+02:00`, CET = `+01:00`). Resolve weekdays and relative dates with `date -d` too. The API stores and returns UTC.
 
 | Eingabe | due_date |
 |---------|---------|

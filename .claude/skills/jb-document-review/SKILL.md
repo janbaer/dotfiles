@@ -1,6 +1,6 @@
 ---
 name: document-review
-description: "Lässt ein Dokument von einem Leser ohne den Kontext des Autors lesen und meldet zurück, was er verstanden hat und was nicht: unklare Stellen, vorausgesetztes Wissen, Widersprüche, Irrelevantes für seine Rolle. Verwenden, bevor ein Draft Final wird, und wenn gefragt wird, ob ein Text für jemand anderen verständlich ist: 'ist das verständlich', 'lies das mal als mein Chef', 'versteht das jemand ohne Kontext', 'Dokument reviewen', '/jb-document-review <Pfad>'."
+description: "Lässt ein Dokument von einem Leser ohne den Kontext des Autors lesen und meldet zurück, was er verstanden hat und was nicht: unklare Stellen, vorausgesetztes Wissen, Widersprüche, Irrelevantes für seine Rolle. Verwenden, bevor ein Draft Final wird, und wenn gefragt wird, ob ein Text für jemand anderen verständlich ist: 'ist das verständlich', 'lies das mal als mein Chef', 'versteht das jemand ohne Kontext', 'Dokument reviewen', '/jb-document-review'."
 argument-hint: "<Pfad zu Dokument oder Ordner> [Rolle]"
 ---
 

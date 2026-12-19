@@ -1,6 +1,6 @@
 ---
 name: forgejo-issue-team
-description: 'Use when a Forgejo issue should come out of a discussion, an interview or plain requirements: a small virtual team (Coder for feasibility, QA for acceptance criteria) works it out without asking Jan back once the goal is clear, and creates it as blocked, with the open decisions in a comment. This is the default whenever the topic was already discussed in the session, also when Jan only says "create the issue" or "mach ein Issue draus". Also for the second round on such an issue, once Jan has answered its open decisions. Trigger on "issue team", "let the team write the issue", "Team, bau mir ein Issue", "/forgejo-issue-team <requirements>", "/forgejo-issue-team #N".'
+description: 'Use when a Forgejo issue should come out of a discussion, an interview or plain requirements: a small virtual team (Coder for feasibility, QA for acceptance criteria) works it out without asking Jan back once the goal is clear, and creates it as blocked, with the open decisions in a comment. This is the default whenever the topic was already discussed in the session, also when Jan only says "create the issue" or "mach ein Issue draus". Also for the second round on such an issue, once Jan has answered its open decisions. Trigger on "issue team", "let the team write the issue", "Team, bau mir ein Issue", "/forgejo-issue-team", "/forgejo-issue-team #N".'
 argument-hint: "<requirements> | #N"
 ---
 

@@ -9,7 +9,7 @@ Quelle ist `~/Documents/Notes/Auszeit-Plan.plan.md`. Das Frontmatter hat `weeks:
 
 ## Ablauf
 
-1. **Datum:** `date` ausführen, nie aus dem Kontext raten. Tage und Kalenderwochen über `date -d <Datum> +"%F %A KW%V"` auflösen.
+1. **Datum:** Heute ist !`LC_TIME=de_DE.UTF-8 date '+%F, %A, KW %V'`. Steht dort ein Platzhalter statt eines Datums, führe den Befehl selbst per Bash aus. Andere Tage und Kalenderwochen über `date -d <Datum> +"%F %A KW%V"` auflösen.
 2. **Tag wählen** (`AskUserQuestion`): Heute, Morgen (jeweils mit Wochentag und Datum), oder ein anderer Tag über "Other".
 3. **Eintrag suchen:** Die Woche (KW) und den Tag in `weeks` suchen. Fehlt die Woche, nach dem Wochenthema fragen (Vorschlag: das der Vorwoche) und die Woche anlegen: sieben Tage mit Namen und Datum, alle Textfelder als `""`. Als Vorlage dient eine vorhandene Woche in der Notiz.
 4. **Blöcke wählen** (`AskUserQuestion`, Mehrfachauswahl): Weiterbildung, Homelab, Haushalt, Anlass, Sonstiges. Bei Samstag und Sonntag nur die Notiz. Den aktuellen Text je Block in der Beschreibung zeigen.

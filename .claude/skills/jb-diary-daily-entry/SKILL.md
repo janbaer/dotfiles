@@ -81,7 +81,7 @@ Vorgehen: Rufe per `Agent` tool den Subagent `vikunja-agent` mit `run_in_backgro
 - `prompt`: `Operation: list-due-today-or-overdue. Heutige fällige und überfällige Tasks als Markdown-Liste zurückgeben (oder 'keine'), wie in der Agent-Doku.`
 - `run_in_background`: `true`
 
-Der Agent retourniert eine Markdown-Liste mit Titeln (oder das Wort `keine`). Bis du Frage 4 erreichst, ist die Notification mit dem Ergebnis typischerweise da — der Agent macht 5–6 MCP-Calls auf Haiku, das dauert grob 5–10 Sekunden, und dazwischen liegen mindestens zwei Q&A-Turns.
+Der Agent retourniert eine Markdown-Liste mit Titeln (oder das Wort `keine`). Bis du Frage 4 erreichst, ist die Notification mit dem Ergebnis typischerweise da, denn dazwischen liegen mindestens zwei Q&A-Turns.
 
 **Fehlerfall:** Wenn der Agent eine `⚠️ Vikunja-Server nicht erreichbar`-Antwort liefert, gib einmalig eine kurze Notiz im Chat aus:
 

@@ -1,5 +1,6 @@
 ---
 name: dream
+disable-model-invocation: true
 description: Dreams over recent Claude Code chats. Parallel agents read the chats, stage new lessons and corrections for project memory, keep MEMORY.md short, and propose global rules. Nothing reaches live memory or any rules file until the user ticks it on the review page; feedback from each review teaches the next run. Claude Code only, on macOS and Linux/NixOS. Use when the user says /dream, "dream", "run the dream", "consolidate my memory", "clean up memory from my chats", or "set up dreaming".
 ---
 

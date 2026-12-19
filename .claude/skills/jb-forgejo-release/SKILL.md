@@ -106,7 +106,8 @@ with the bump type if it names one.
 ### 5. Write the changelog entry
 
 Invoke the **update-changelog** skill: with the new version number with `.release.md`,
-with today's date without it (take it from `date +%F`, never from context). It follows
+with today's date without it: !`date +%F` (if a placeholder stands there instead of a
+date, run the command yourself; never take the date from context). It follows
 the format the changelog already uses. It reads the commits from step 3 and writes one
 entry covering all of them. The squash commits carry the PR titles and numbers; for the
 motivation behind a change, read the PR with `get_pull_request_by_index`.

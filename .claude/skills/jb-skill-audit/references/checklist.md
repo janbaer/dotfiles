@@ -1,6 +1,6 @@
 # Skill audit checklist
 
-Verified against the official docs on 2026-10-02 (Claude Code docs and blog read via summary only, numbers not checked verbatim). Rule IDs match the output of `scripts/audit.py`.
+Verified against the official docs on 2026-10-02 (Claude Code docs and blog read via summary only, numbers not checked verbatim), the Haiku guide on 2026-12-19. Rule IDs match the output of `scripts/audit.py`.
 
 Fable and Mythos rules are out of scope: Jan does not run skills on them. A Fable-only rule appears below only where the same statement is made for Opus or Sonnet.
 
@@ -15,7 +15,7 @@ Anthropic blog, 2026-06-03: https://claude.dev/blog/lessons-from-building-claude
 |---|---|---|
 | opus | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5 (also opus-5) | 5.5 |
 | sonnet | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5 | 5.5 |
-| haiku | no guide exists, Skills page only | 4.5 |
+| haiku | https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-haiku-5-5 | 5.5 |
 
 Rules apply to the newest version of a family. A newer guide replaces a rule only after Jan has approved the change.
 
@@ -36,7 +36,7 @@ Rules apply to the newest version of a family. A newer guide replaces a rule onl
 | G11 | Critical rules sit in the first part of SKILL.md. Skill content is not re-read on later turns, and after compaction only the first 5,000 tokens of each invoked skill are kept (25,000 shared) | manual |
 | G12 | Daily skills have a Gotchas section: the failures Claude actually hit, extended each time a new one appears. The blog calls it the highest-signal content of a skill | auto (daily list in `audit.py`), manual |
 | G13 | Skills only Jan invokes by hand set `disable-model-invocation: true`. That removes the description from the context and saves listing budget (about 1% of the window, least used skills lose their descriptions first) | auto lists candidates, Jan decides |
-| D1 | A skill that depends on today's date or time injects it with `` !`date +%F` `` instead of telling the model to run `date`. Injection runs before the model sees the skill, so the session-start date cannot leak in. It follows the permission rules, so it may need `allowed-tools` | auto lists candidates |
+| D1 | A skill that depends on today's date or time injects it with `` !`date +%F` `` instead of telling the model to run `date`. Injection runs before the model sees the skill, so the session-start date cannot leak in. It follows the permission rules, so it may need `allowed-tools`. An agent runs `date` as its first step instead | auto lists candidates |
 
 ## Opus (3 skills at the time of writing)
 
@@ -58,14 +58,17 @@ Opus 5.5 states that existing Opus 5 prompts work without changes. Do not rewrit
 | S3 | Code-changing skills: it adds tests, docs and files unasked. If unwanted, add "don't add features, tests, files or refactors that weren't asked for; mention them at the end" | manual |
 | S4 | Skills that run code state that a real check (tests, build) must run before reporting done | manual |
 
-## Haiku (10 skills at the time of writing)
+## Haiku 5.5 (9 at the time of writing)
 
-No official 5.x guide exists. Source is the Skills page: "Does the Skill provide enough guidance?"
+Haiku 5.5 states that existing Haiku 4.5 prompts work without changes, unless they ask for written reasoning (G8). Apply H3 and H4 when the problem shows up, not in advance.
 
 | ID | Rule | Check |
 |---|---|---|
 | H1 | Keep numbered steps. A step Haiku skips becomes clearer or becomes a script | manual, test run |
-| H2 | No rule from O1 to O4 or S2 to S4 applies by default. Whether `effort` is supported on Haiku is unverified | n/a |
+| H2 | `effort` is supported, the API default is `medium`. `low` only for short tool tasks, `high` for strict instruction following. O1 to O4 do not apply | manual |
+| H3 | A long skill stops early and hands the task back: raise `effort`, or add the sentence from S2 | manual, test run |
+| H4 | S4 applies to skills that change code: at `low` and `medium` Haiku sometimes reports done without a check | manual |
+| H5 | Skills that search get today's date (D1). No blanket "always search" | manual |
 
 ## Unverified, report only
 

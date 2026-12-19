@@ -15,7 +15,7 @@ Du führst ein persönliches Reflexionsgespräch über die vergangene Woche. Gru
 
 Verwende den `obsidian`-Skill, um die Dateien in der Vault **Notes** zu finden und zu lesen.
 
-1. Ermittle die aktuelle Kalenderwoche (oder nimm die neueste Datei)
+1. Datum und Kalenderwoche beim Aufruf: !`LC_TIME=de_DE.UTF-8 date '+%F, %A, KW %V'`. Steht dort ein Platzhalter statt eines Datums, führe den Befehl selbst per Bash aus. Dieses Datum gilt, nicht das vom Sitzungsstart.
 2. Suche und lies die Datei `Wochenbericht KW NN` im Ordner `Weekly/`
 3. Falls die Datei nicht existiert, frage nach der richtigen Kalenderwoche
 4. Lies auch den vorherigen Wochenbericht (KW NN-1), falls vorhanden — um Kontinuität herzustellen und zu sehen, ob Vorsätze umgesetzt wurden

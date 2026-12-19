@@ -37,8 +37,10 @@ MD_LINK = re.compile(r"\]\(([^)#\s]+\.md)\)|`([A-Za-z0-9_./-]+\.md)`")
 TOC = re.compile(r"^#+\s*(contents|inhalt|inhaltsverzeichnis|table of contents)\b", re.I | re.M)
 CHECKLIST = re.compile(r"^\s*-\s\[ \]", re.M)
 GOTCHAS = re.compile(r"^#+\s*gotchas?\b", re.I | re.M)
-DATE_CMD = re.compile(r"\bdate\s+[+-]")
-DATE_INJECT = re.compile(r"!`date\b|^```!\s*\n[^`]*\bdate\b", re.M)
+DATE_CMD = re.compile(r"\bdate\s+['\"]?[+-]|`date` ausführen|\brun `date`")
+DATE_FULL = re.compile(r"\bdate\s+['\"]?\+%F")
+TODAY = re.compile(r"\b(today|heute)\b", re.I)
+DATE_INJECT = re.compile(r"!`[^`\n]*\bdate\b|^```!\s*\n[^`]*\bdate\b", re.M)
 DAILY = re.compile(r"jb-(diary|handoff|forgejo|grill-me|vikunja|obsidian)")
 
 
@@ -94,6 +96,17 @@ def support_files(skill_path):
     return sorted(out)
 
 
+def links_to_reference(text, source, skill_path):
+    base = os.path.dirname(skill_path)
+    for m in MD_LINK.finditer(text):
+        target = m.group(1) or m.group(2)
+        for start in (os.path.dirname(source), base):
+            full = os.path.normpath(os.path.join(start, target))
+            if os.path.isfile(full) and full not in (source, skill_path):
+                return True
+    return False
+
+
 def audit(kind, name, path):
     text = open(path, encoding="utf-8").read()
     fm, body = parse_frontmatter(text)
@@ -133,7 +146,7 @@ def audit(kind, name, path):
                 n = len(t.splitlines())
                 if n > 100 and not TOC.search(t):
                     f.append(("G4", f"{rel} has {n} lines and no contents list"))
-                if MD_LINK.search(t):
+                if links_to_reference(t, sf, path):
                     f.append(("G5", f"{rel} links to other .md files (nesting?)"))
             if sf.endswith(".py") and only_stdlib(sf):
                 continue
@@ -159,6 +172,8 @@ def audit(kind, name, path):
             f.append(("G12", "daily skill without a Gotchas section"))
         if DATE_CMD.search(body) and not DATE_INJECT.search(text):
             f.append(("D1", "tells the model to run date, no !`date` injection"))
+    if kind == "agent" and TODAY.search(body) and not DATE_FULL.search(body):
+        f.append(("D1", "agent works with today's date but never runs date +%F"))
     emph = len(EMPHASIS.findall(body))
     if emph >= 5:
         f.append(("E1", f"{emph} emphasis words (video claim, not in official docs)"))

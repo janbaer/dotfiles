@@ -164,9 +164,7 @@ Create/modify files with relative paths:
 </output>
 
 <verification>
-Before declaring complete, verify your work:
-- [Specific test or check to perform]
-- [How to confirm the solution works]
+[Only when there is a concrete check: the test, build or command to run and its expected result. Otherwise leave this block out.]
 </verification>
 
 <success_criteria>
@@ -261,7 +259,7 @@ Before completing, verify:
 
 8. **Output Clarity**: Every prompt must specify exactly where to save outputs using relative paths
 
-9. **Verification Always**: Every prompt should include clear success criteria and verification steps
+9. **Success Criteria Always**: Every prompt includes clear success criteria. Add a verification step only when it names a concrete check; current models verify their work on their own, and a general "verify your work" makes them over-verify
 
 <decision_tree>
 After saving the prompt(s), present this decision tree to the user:

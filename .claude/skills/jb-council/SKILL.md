@@ -1,6 +1,6 @@
 ---
 name: council
-description: 'Use when Jan wants a question or an existing Forgejo issue weighed by a round of five roles (Developer, Security, Operations, Prioritizer, Challenger) instead of deciding it alone. Two rounds, Claude moderates, the result is a recommendation plus the dissenting view; for an issue the summary is posted as a comment. Trigger on "council", "ask the council", "frag den Rat", "was meint das Team", "/council <question>", "/council #N".'
+description: 'Use when Jan wants a question or an existing Forgejo issue weighed by a round of five roles (Developer, Security, Operations, Prioritizer, Challenger) instead of deciding it alone. Two rounds, Claude moderates, the result is a recommendation plus the dissenting view; for an issue the summary is posted as a comment. Trigger on "council", "ask the council", "frag den Rat", "was meint das Team", "/council", "/council #N".'
 argument-hint: "<question> | #N"
 ---
 
