@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Create a handoff document to pass context to a fresh session, resume from an existing one, or close one out. Use when the user says "handoff", "create a handoff", "resume from handoff", "load handoff", "pick up where we left off", references a handoff file by name, runs "handoff list" to browse all open handoffs, runs "handoff continue" to pick up a parked one, runs "handoff done" to mark the current one finished, runs "handoff maintenance" to find open handoffs that are obsolete or stale, or runs "handoff park" to shelve the current work as a bookmark.
+description: Create a handoff document to pass context to a fresh session, resume from an existing one, or close one out. Use when the user says "handoff", "create a handoff", "resume from handoff", "load handoff", "pick up where we left off", references a handoff file by name, runs "handoff list" to browse all open handoffs, runs "handoff continue" to pick up a parked one, runs "handoff done" to mark the current one finished, runs "handoff maintenance" to find open handoffs that are obsolete or stale, or runs "handoff park" to shelve the current work as a bookmark. Also when the user says "lass uns das Thema parken", "parke das" or "park this".
 argument-hint: "[list | continue | done | maintenance | park [<note>] | <focus> | <handoff-file>] [in <dir>]"
 ---
 
