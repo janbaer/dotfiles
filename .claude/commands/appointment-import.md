@@ -1,6 +1,7 @@
 ---
 description: Termin aus einer ICS-Datei in den Standard-Kalender bei Mailbox.org übernehmen, mit Erinnerungen 24h und 1h vorher
 argument-hint: [pfad-zur-ics-datei]
+disable-model-invocation: true
 ---
 
 Übernimm Termine aus ICS-Dateien in Jans Standard-Kalender bei Mailbox.org. Argument: `$ARGUMENTS`
