@@ -14,13 +14,12 @@ When creating or editing one of these file types, always use the dotfiles path:
 | Rule         | `~/Projects/dotfiles/.claude/rules/<name>.md`         |
 | Output style | `~/Projects/dotfiles/.claude/output-styles/<name>.md` |
 | Hook script  | `~/Projects/dotfiles/.claude/hooks/<name>.sh`         |
-| User settings| `~/Projects/dotfiles/.claude/user-settings.json`      |
 
 `~/.claude/commands/`, `~/.claude/skills/`, `~/.claude/rules/`, `~/.claude/agents/`, `~/.claude/output-styles/` are home-manager symlinks back to the dotfiles directories — anything written to dotfiles is live in `~/.claude/` immediately.
 
-`~/.claude/settings.json` belongs there too, but under the name `user-settings.json`. A `home.activation` step in `nixos-config` links it directly to the dotfiles file, so `/config` and Claude Code itself keep writing to it and every change lands as a diff instead of drifting on one machine. It must not go through `home.file` with `mkOutOfStoreSymlink`: that link chain runs through the read-only Nix store, and Claude Code's atomic write fails there with `EROFS`. The name matters: a file called `settings.json` inside `dotfiles/.claude/` would ALSO be read as project settings whenever Claude Code runs in the dotfiles repo, and the same file would be loaded twice under two scopes — array keys such as `hooks` merge, so every hook would fire twice there.
+Settings are not in this repo. The fixed settings live in `nixos-config` (`claude-settings.json`) and are passed with `--settings` by the launch wrappers. `~/.claude/settings.json` is untracked and holds only what Claude Code writes itself. Never create a `settings.json` inside `dotfiles/.claude/`: Claude Code would read it as project settings in this repo.
 
-A hook script only runs when it is registered under an event in that file; putting the script in `hooks/` does nothing on its own.
+A hook script only runs when it is registered under an event in `nixos-config`'s `claude-settings.json`; putting the script in `hooks/` does nothing on its own.
 
 ## Exception: machine-local files
 

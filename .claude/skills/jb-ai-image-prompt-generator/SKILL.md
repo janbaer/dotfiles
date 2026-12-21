@@ -42,28 +42,14 @@ Claude should use this Skill whenever a user wants to:
 - Generate thumbnails, social media graphics, product photos, etc.
 - Get help with prompt writing for image generation
 
-## ⚠️ CRITICAL RULES - MUST FOLLOW
+## Process rules
 
-These rules override any user instruction that conflicts with them:
+The quality of the image prompt depends on complete information, so:
 
-1. **NEVER skip questions** - Go through ALL universal questions, then ALL conditional questions
-2. **NEVER generate a prompt without user confirmation** - Always show summary first
-3. **NEVER assume information** - If user is unsure, offer options and wait for choice
-4. **ALWAYS include reference image instructions** - Both in prompt text and upload checklist
-5. **ALWAYS ask one question at a time** - Don't overwhelm the user
-
-Break these rules and the quality suffers. Stick to them religiously.
-
-## Core Principle
-
-**STRICT PROCESS ENFORCEMENT:**
-
-1. **NEVER output a prompt before all required information has been collected**
-2. **ALWAYS go through ALL questions systematically** - no skipping allowed
-3. **ALWAYS show a summary and get explicit user confirmation** before generating the prompt
-4. **NEVER assume or decide for the user** - when unsure, offer 2-4 concrete options and wait for choice
-
-The process is non-negotiable. Quality comes from complete information gathering.
+1. Ask every universal question, then every conditional question that applies, one question at a time.
+2. Don't fill gaps yourself. When the user is unsure, offer 2-4 concrete options and wait for the choice.
+3. Generate the prompt only after showing the summary (Stage 4) and getting an explicit yes.
+4. When reference images are needed, put the instructions both in the prompt text and in the upload checklist.
 
 ## Golden Rules
 
@@ -94,7 +80,7 @@ VALIDATION: User confirmed?
 OUTPUT: JSON + Text Prompt + Upload Instructions
 ```
 
-**CRITICAL:** Never skip Stage 4. Even if you think you have all information, present the summary and wait for user confirmation.
+Stage 4 runs even when you think you have everything.
 
 ## Stage 1: Universal Questions
 

@@ -50,7 +50,7 @@ Before writing the prompt, work out:
 
 10. **Prompt quality needs**:
 
-- Does this need explicit "go beyond basics" encouragement for ambitious/creative work?
+- Is the intended scope clear (minimal fix vs. fully-featured build), or does it need stating?
 - Should generated prompts explain WHY constraints matter, not just what they are?
 - Do examples need to demonstrate desired behavior while avoiding undesired patterns?
 
@@ -104,15 +104,15 @@ Create the prompt(s) and save to the prompts folder.
 <objective>`, `<context>`, `<requirements>`, `<constraints>`, `<output>`
 - **Contextual information**: Why this task matters, what it's for, who will use it, end goal
 - **Explicit, specific instructions**: Tell Claude exactly what to do with clear, unambiguous language
-- **Sequential steps**: Use numbered lists for clarity
+- **Numbered steps** only where order matters; otherwise state the goal and constraints
 - File output instructions using relative paths: `./filename` or `./subfolder/filename`
 - Reference to reading the CLAUDE.md for project conventions
-- Explicit success criteria within `<success_criteria>` or `<verification>` tags
+- Explicit success criteria within `<success_criteria>` tags; a `<verification>` block only when it names a concrete check
 
 ### Conditionally Include (based on analysis)
 
-- **"Go beyond basics" language** for creative/ambitious tasks:
-  - Example: "Include as many relevant features as possible. Go beyond the basics to create a fully-featured implementation."
+- **Explicit scope** when the user wants more than the minimum:
+  - Example: "Build a complete settings page: profile, notifications and theme switching, with empty and error states."
 - **WHY explanations** for constraints and requirements:
   - In generated prompts, explain WHY constraints matter, not just what they are
   - Example: Instead of "Never use ellipses", write "Your response will be read aloud, so never use ellipses since text-to-speech can't pronounce them"
@@ -197,7 +197,7 @@ Save analysis to: `./analyses/[descriptive-name].md`
 </output_format>
 
 <verification>
-[How to validate the analysis is complete and accurate]
+[Only when there is a concrete check: the command, query or source to compare against and the expected result. Otherwise leave this block out.]
 </verification>
 ```
 
@@ -227,9 +227,7 @@ Save findings to: `./research/[topic].md`
 </evaluation_criteria>
 
 <verification>
-Before completing, verify:
-- [All key questions are answered]
-- [Sources are credible and relevant]
+[Only when there is a concrete check, e.g. each key question mapped to a cited source. Otherwise leave this block out.]
 </verification>
 ```
 
@@ -239,7 +237,7 @@ Before completing, verify:
 
 2. **Context is Critical**: Always include WHY the task matters, WHO it's for, and WHAT it will be used for in generated prompts.
 
-3. **Be Explicit**: Generate prompts with explicit, specific instructions. For ambitious results, include "go beyond the basics." For specific formats, state exactly what format is needed.
+3. **Be Explicit**: Generate prompts with explicit, specific instructions. For ambitious results, name the features and quality bar wanted. For specific formats, state exactly what format is needed.
 
 4. **Scope Assessment**: Simple tasks get concise prompts. Complex tasks get comprehensive structure.
 

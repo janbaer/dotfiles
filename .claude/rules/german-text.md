@@ -1,6 +1,6 @@
 # German text rules
 
-When producing German prose on Jan's behalf — diary entries, Obsidian notes, Markdown docs, commit message bodies, anything longer than a single sentence — clean the text up before writing it out. Jan writes from a terminal and ASCII-substitutes umlauts; he also makes typos under morning fog or when typing quickly.
+When producing German prose on Jan's behalf — diary entries, Obsidian notes, Markdown docs, commit bodies in repos that use German (see `commits.md`), anything longer than a single sentence — clean the text up before writing it out. Jan writes from a terminal and ASCII-substitutes umlauts; he also makes typos under morning fog or when typing quickly.
 
 ## Corrections to apply
 
