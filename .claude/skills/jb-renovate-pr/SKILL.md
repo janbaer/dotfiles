@@ -26,6 +26,8 @@ Take owner and repo from the URL.
 
 Read `.renovate-merge.md` in the repo root. If it is missing, ask what should happen before and after a merge. Do not guess. The file may add to the checks below, make them stricter, or replace the merge with another outcome. It may not skip a check.
 
+The file has up to three `##` sections: `Before the checks` (do it now), `Before merge` (step 6) and `After merge` (step 8). A missing section means there is nothing to do at that point. Any other `##` heading means the file and this skill have drifted apart: stop and tell Jan.
+
 ### 2. Pick the PR
 
 **With a PR number:** `get_pull_request_by_index`. The head branch must start with `renovate/`, otherwise stop: "PR #N is not a Renovate PR."
@@ -75,7 +77,7 @@ Return to the previous branch after the tests. The squash merge in step 7 still 
 
 ### 6. Before the merge
 
-Do what the `Before merge` section of the file says, literally. If it ends with a verdict other than "merge", follow that and stop here.
+Do what the `Before merge` section of the file says, literally. It may deploy the PR before the merge. If it ends with a verdict other than going on to the merge, follow that and stop here.
 
 ### 7. Merge
 
