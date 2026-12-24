@@ -116,13 +116,31 @@ Otherwise take the test command from the project: its `CLAUDE.md`, or the `test`
 in `package.json` (for howcani: `bun test --isolate`). If they fail, switch back to the
 base branch and stop: "PR #N fails its tests after rebasing onto <base>." No merge.
 
-Whenever this step stops, also run `git branch -D <head-branch>` after switching back.
-The local branch only holds the throwaway rebase, and the check above would otherwise
-trip over it on the next run.
+When this step stops after the reset, also run `git branch -D <head-branch>` after
+switching back. The local branch then only holds the throwaway rebase, and the check above
+would otherwise trip over it on the next run. A stop before the reset (dirty tree, commits
+not on origin) never deletes the branch: it may hold the only copy of that work.
 
 A project without tests is fine: skip this step and mention it in the final summary.
 
-### 5. Check the approval is still current
+### 5. Check the CI and the approval
+
+CI first: waiting for it takes minutes, and the approval has to be current after that.
+
+```
+get_commit_statuses(owner, repo, sha=<full head SHA of the PR>, limit=50)
+```
+
+Use the head SHA from Forgejo, not the local rebase. The list is newest first with several
+entries per `context`, so only the first entry of each `context` counts. Ignore contexts
+whose `target_url` is not an Actions run (`renovate/stability-days`).
+
+| Result | Action |
+|---|---|
+| All `success` or `skipped` | Go on |
+| Any `failure` or `error` | Stop and name the job. The description "Has been cancelled" means the run was cancelled, not that the job failed; say so. |
+| Any `pending`, none failed | Wait in the background (`sleep 120`, Bash with `run_in_background: true`) and check again, at most 10 times. Then stop and name the jobs still pending. |
+| No statuses | Right after a push they may not exist yet: wait 30 s and check once more. Still none means the repo has no CI for this PR. Go on and mention it in the final summary. |
 
 ```
 list_pull_reviews(owner, repo, index=N)
@@ -134,6 +152,10 @@ reviewer's latest review may be `REQUEST_CHANGES`.
 
 Otherwise stop and say what is missing: no approval yet, or the branch moved after it.
 Do not push, comment or retry the merge to get past it.
+
+When this step stops and step 4 checked out the head branch, switch back to the base
+branch and run `git branch -D <head-branch>`. If step 4 was skipped, leave the branch
+alone: nobody checked it for unpushed commits.
 
 ### 6. Merge with squash commit
 
@@ -193,6 +215,7 @@ named in that list as open, never left out.
 |------|----------|
 | `list_repo_pull_requests` | List open PRs when none is specified |
 | `get_pull_request_by_index` | Read PR details (title, head, base, body) |
+| `get_commit_statuses` | Check the CI result of the head commit |
 | `list_pull_reviews` | Check the approval is not stale |
 | `merge_pull_request` | Squash-merge the PR |
 

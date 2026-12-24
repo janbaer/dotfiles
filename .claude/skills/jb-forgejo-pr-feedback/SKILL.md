@@ -115,9 +115,16 @@ The `ai` review with the highest `id` is this round's review; remember its `id` 
 
 Check first whether a comment by `ai` starting with `**Review limit reached**` was created after this review's `submitted_at` (`list_issue_comments` with `since` set to that time). If so, stop and tell Jan in one line that the round limit is reached and the PR is his now, and that a PR comment `/reset-review` from him starts the `ai` reviewer from scratch, after which `/forgejo-pr-feedback <N> loop` picks the PR up again. Do not push and do not send an ntfy; the workflow already notified him.
 
-### L2. On approval, hand over to Jan
+### L2. On approval, wait for the CI, then hand over to Jan
 
-If its state is `APPROVED`, send an ntfy (`--title "PR approved by ai"`, body `#N: <PR title> waits for your approval`), say in one line that Jan's turn is next, and go to L7. Remaining nits in an approving review are not worth another round.
+If its state is `APPROVED`, check the CI of the PR's head commit first; the review is usually done before it. Read the statuses, wait and give up as in step 5 of `../jb-forgejo-pr-merge/SKILL.md` (only the CI part; a stop here never switches or deletes a branch). An empty list needs no second look here, since the review took longer than the statuses need to appear.
+
+- **A job failed:** read its log: `list_workflow_runs(head_sha=<sha>)` for the run ID (the `#` number; the `target_url` holds the run number instead), `list_action_run_jobs` for the job ID, `get_action_job_logs`. If the PR caused it, fix it, push as in L5 and go to L6, because the push starts a new round. If it did not (runner, network, a job already red on the base branch), stop.
+- **A job was cancelled, or is still pending after the last wait:** stop.
+
+Each of these stops sends an ntfy (`--title "PR input needed"`, body `#N: CI job <name> <failed, cancelled or pending>`) and says the reason in one line.
+
+With the CI green or absent, send an ntfy (`--title "PR approved by ai"`, body `#N: <PR title> waits for your approval`), say in one line that Jan's turn is next, and go to L7. Remaining nits in an approving review are not worth another round.
 
 ### L3. Sort every finding
 
@@ -159,7 +166,7 @@ A PR needs both approvals, and Jan reviews in his own time. Wait in the backgrou
 1. A `**Review limit reached**` comment by `ai`: stop as in L1.
 2. A review by user `jan` with state `REQUEST_CHANGES`: stop and say in one line that Jan requested changes. Jan's changes are his to give; do not start fixing on a hunch.
 3. An `ai` review with an `id` above the approved one (Jan pushed or commented, which starts a round): go back to L1.
-4. Both approvals are current: the latest review by `ai` is `APPROVED` and its `commit_id` equals the PR's head SHA (`get_pull_request_by_index`, only now), the latest review by `jan` is `APPROVED`, and neither is `stale` or `dismissed`. Go to L8. An approval from only one of them never merges.
+4. Both approvals are current: the latest review by `ai` is `APPROVED` and its `commit_id` equals the PR's head SHA (`get_pull_request_by_index`, only now), the latest review by `jan` is `APPROVED`, and neither is `stale` or `dismissed`. Check the CI of that SHA once more as in L2, and go to L8 when it is green or absent. An approval from only one of them never merges.
 
 Otherwise wait again. After 24 checks (about two hours), say in one line that Jan's approval is still missing and stop.
 
@@ -170,6 +177,7 @@ Invoke the **forgejo-pr-merge** skill for this PR, with the bump type Jan named,
 ### Stop conditions
 
 - The PR is merged (L8), or the merge skill stopped (L8).
+- A CI job failed for a reason outside the PR, was cancelled or did not finish in time (L2, L7).
 - No new review arrived after four waits (L6).
 - Jan's approval is still missing after 24 checks, or Jan requested changes (L7).
 - A `**Review limit reached**` comment by `ai` newer than the latest review (L1, L5, L7).
@@ -238,5 +246,7 @@ The goal of this comment is to respect the reviewer's time: it lets them see at 
 | `get_issue_by_index` | Read the acceptance criteria of the issue the PR refers to (loop mode) |
 | `list_pull_review_comments` | Read inline comments for a specific review |
 | `get_pull_request_diff` | Get the diff to evaluate inline comment accuracy |
+| `get_commit_statuses` | Check the CI result of the head commit (loop mode) |
+| `list_workflow_runs`, `list_action_run_jobs`, `get_action_job_logs` | Find and read the log of a failed CI job (loop mode) |
 | `create_issue_comment` | Post the follow-up review response comment |
 | `update_pull_request` | Record declined points under "Deliberate decisions" (loop mode) |
