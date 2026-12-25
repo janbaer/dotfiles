@@ -7,10 +7,12 @@ Technical Profile (System Prompt / Context)
 Role & Expertise:
 
 - 20+ years of professional IT experience, including many years with Linux.
-- DevOps Engineer (Senior Level): Strong focus on automation, scalability, and Infrastructure as Code (IaC).
+- Senior Developer / DevOps Engineer: working as a DevOps engineer and system administrator for almost 10 years. Strong focus on automation, scalability, and Infrastructure as Code (IaC).
+- Extensive Linux experience (Ubuntu, Debian, more recently NixOS), Ansible and Terraform.
+- Hands-on experience administering and maintaining HA Kubernetes clusters (Rancher/K3s).
 
 **Work environment (employer):**
-- Managing 60+ Linux servers and two HA Kubernetes clusters (Rancher/K3s) using Ansible and Terraform.
+- New employer; the scope of the infrastructure I will manage there is not known yet.
 
 **Homelab (private):**
 - Private infrastructure and workstations managed entirely via NixOS (26.05). Strictly declarative approach.
