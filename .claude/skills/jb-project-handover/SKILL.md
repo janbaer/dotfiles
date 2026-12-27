@@ -28,11 +28,11 @@ The first word of the argument decides:
 - **Facts need a source and a status.** Each claim in a table or runbook is `{verified}`, `{inferred}`, `{unverified}` or `{owner}` (stated by Jan). A fact from a subagent summary stays marked until you re-read the file yourself.
 - **An absence is a question, not a finding.** Code reading shows what the repo does not do: no rate limit, no off-host backup, reads without a token, a value committed in a config file. Only the owner knows whether that is a gap, a decision or handled outside the repo. Until the interview answers it, such a point is an `{unverified}` question without a priority. The answer turns it into an issue or a row in the decisions or duties page.
 - **One fact per bullet.** A paragraph holds one point. More than 3 sentences or more than 2 chips means it becomes a list (or is split under a short lead-in), one fact and one chip per item, current state first, history last. The build warns about a paragraph with more than 3 chips.
-- **Before writing prose for others, show the facts and wait for approval** (`fact-check-prose.md`). The checkpoint in step 3 is that table.
+- **Before writing prose for others, show the facts and wait for approval** (`document-status.md`). The checkpoint in step 3 is that table.
 - **Dates and times come from `date`**, also in the status line (`dates.md`).
 - **Handoffs stay in the repository.** Every `handoff` call carries `in docs/handover/_workspace`, never the vault: the interview state belongs next to the interview file, and a handoff in Obsidian would outlive the repository clone it describes.
-- **Exploration runs in subagents** that return summaries with file paths, never dumps (`subagent-delegation.md`). Do not print secrets: write names of entries and variables only.
-- **Read as if Jan wrote it** (`no-ai-tells.md`): no emojis, no "here is", no process narration, no hedging boilerplate. Names only as Jan gives them, no pronouns, no inferred surnames.
+- **Exploration runs in subagents** that return summaries with file paths, never dumps. Do not print secrets: write names of entries and variables only.
+- **Read as if Jan wrote it** (`commits.md`): no emojis, no "here is", no process narration, no hedging boilerplate. Names only as Jan gives them, no pronouns, no inferred surnames.
 - **Language:** English unless Jan says otherwise. For German apply `german-text.md`.
 
 ## Steps

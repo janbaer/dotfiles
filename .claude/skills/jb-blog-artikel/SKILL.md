@@ -103,7 +103,7 @@ awk -v w=$w \
   'BEGIN{printf "%d Wörter  Striche=%d  sondern/1k=%.1f  Merksätze=%d\n", w, d, s*1000/w, a}'
 ```
 
-Striche gehören auf 0, die beiden anderen Werte sind Rauchmelder ohne festen Grenzwert. Die Zählung ersetzt das Lesen nicht: Die übrigen KI-Fingerabdrücke findet nur der Durchgang von Hand (siehe `~/Projects/dotfiles/.claude/rules/no-ai-tells.md`):
+Striche gehören auf 0, die beiden anderen Werte sind Rauchmelder ohne festen Grenzwert. Die Zählung ersetzt das Lesen nicht: Die übrigen KI-Fingerabdrücke findet nur der Durchgang von Hand (siehe `~/Projects/dotfiles/.claude/rules/commits.md`, Abschnitt "No AI tells"):
 
 - Dreiergruppen als Stilmittel („kein A, kein B, kein C“)
 - jeder Abschnitt endet auf einer Pointe

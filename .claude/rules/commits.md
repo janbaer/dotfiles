@@ -1,67 +1,59 @@
-# Git commit rules
+# Commits, PR texts and code in Jan's name
+
+Everything that leaves Jan's desk (code, comments, commit messages, tickets, PR descriptions, review replies, CHANGELOG entries) reads as if Jan wrote it. Chat replies to Jan are exempt.
 
 ## Commit message format
 
-All commit messages must follow: `{component} {emoji}: {message}`
+`{component} {emoji}: {message}`
 
-- **component**: the top-level area of the codebase being changed — never a type like `feat` or `fix`, and never the name of the specific file or feature modified
-  - In this dotfiles repo: `.claude/` → `claude`, `bin/` → `bin`, etc.
-  - In application repos: use the module or domain name (e.g. `itemlist`, `backup`, `header`)
-- **emoji**: indicates the type of change:
-  - ✨ new feature
-  - 🐛 bug fix
-  - ♻️ refactoring
-  - ⚡️ performance
-  - 📝 docs
-  - 🔧 config/tooling
-  - 💄 style/formatting
-  - ✅ tests
-- **message**: present participle, concise (e.g. "Reducing column width", "Fixing backup path")
+- **component**: the top-level area of the codebase, never a type like `feat` or `fix`, and never the specific file or feature. In dotfiles: `.claude/` → `claude`, `bin/` → `bin`. In application repos: the module or domain name (`itemlist`, `backup`, `header`).
+- **emoji**: ✨ new feature, 🐛 bug fix, ♻️ refactoring, ⚡️ performance, 📝 docs, 🔧 config/tooling, 💄 style/formatting, ✅ tests
+- **message**: present participle, concise, under roughly 72 characters for the whole line
 
-Examples: `itemlist ♻️: Extracting masonry column width into CSS variable`, `backup 🐛: Fixing path resolution to use volume mount`
+## The subject says why, not what
 
-## The subject line says *why*, not *what*
+The subject names the object of the change first, then the motive: the problem, the symptom, the goal. The diff already shows what changed; the reason is what gets lost.
 
-The first line states the motivation — the problem, the symptom, the goal. The mechanism goes in the body.
-
-Reading `git log --oneline` months later, the implementation is still visible in the diff; the reason it happened is the part that is lost and has to be guessed. A subject that only restates the diff wastes the one line that gets read most.
-
-| Bad (restates the diff) | Good (states the motivation) |
+| Bad | Good |
 | --- | --- |
-| `desktop: Pasting dictation output via clipboard instead of typing it` | `desktop: Fixing characters dropped in longer dictations` |
+| `desktop 🐛: Pasting dictation output via clipboard instead of typing it` | `desktop 🐛: Fixing characters dropped in longer dictations` |
 | `backup 🔧: Switching rsync to --link-dest` | `backup 🔧: Cutting backup volume growth on unchanged files` |
+| `claude ✨: Adding a rule to make sure Claude uses the current datetime` | `claude ✨: Taking the date from date(1) so it survives midnight` |
+| `claude ✨: So I don't have to ask for it every morning` (which skill?) | `claude ✨: Loading the diary handoff without asking each morning` |
 
-**Name the object, not only the motive.** A motivation with nothing to attach it to is as useless as a diff restatement. `claude ✨: Damit ich das Handoff nicht jeden Morgen selbst anfordern muss` leaves the reader guessing which of three dozen skills was touched — the component prefix is usually too coarse to carry that on its own. Put the object of the change first and the purpose second: `claude ✨: Tagebuch-Handoff automatisch laden, statt es morgens anzufordern`. Keep the line under roughly 72 characters, or `--oneline` truncates exactly the half worth reading.
-
-Applies to the subject only. The body still explains what was changed and how — put the mechanism, the trade-off, and the escape hatch there.
-
-When amending an existing message, keep the rationale text that is already written and only reorder it. Do not rewrite prose that was fine.
+Watch for `Adding`, `Creating`, `Improving`, `Optimizing` at the start: they usually describe the edit, not the motive.
 
 ## Language
 
-English, subject and body. Holds for every repo unless the project itself says otherwise: a repo whose CLAUDE.md sets a different language wins, and so does an existing history clearly written in another one. Where German is allowed, it is German throughout — never a German body under an English subject.
+English, subject and body, unless the repo's CLAUDE.md or a clearly established history says otherwise. Where German is allowed, it is German throughout. Quoted material (a diary line, an error message) keeps its original language.
 
-A history split between two languages is worse than either one on its own.
+## Before committing
 
-Quoted material keeps its original language — a diary line, a vocabulary entry, an error message. The prose around it stays English.
+- Check which repo a file lives in (symlinks) before committing dotfiles changes.
+- On a feature branch, the ticket can be guessed from the branch name.
+- When amending, keep the details and rationale already written and only reorder them.
+- No AI attribution of any kind: no `Generated by Claude`, no `Co-Authored-By: Claude`, no session links.
 
-The English subject still has to state the motive. Watch for `Adding`, `Creating`, `Improving`, `Optimizing` at the start of the line: those describe what happened in the editor, which the diff already shows. The gerund makes this trap easier to fall into in English than in German.
+## Signal over completeness
 
-| Activity (what the editor did) | Motive (what it is for) |
-| --- | --- |
-| `claude ✨: Adding a rule to make sure Claude uses the current datetime` | `claude ✨: Taking the date from date(1) so it survives midnight` |
-| `claude 🐛: Optimizing daily-diary-entry for full-day calendar entries` | `claude 🐛: Keeping full-day events on the day they belong to` |
+Commit bodies, PR descriptions and CHANGELOG entries are read months later under time pressure. The test for every sentence: **would leaving this out change what the reader does or understands?** If not, cut it.
 
-## Formatting rules
+| | Length | Carries |
+| --- | --- | --- |
+| CHANGELOG entry | 2–3 sentences | What changed, why |
+| Commit body | A short paragraph or two | Mechanism, trade-off, escape hatch |
+| PR description | Summary plus how to test | What a reviewer needs to judge it |
 
-- Preserve prior draft details when amending messages.
-- If git current branch is a feature branch, you can guess the ticket from the branch-name.
-- Never add any AI attribution comments in commit messages. This includes:
-  - `Generated by Claude` or `Generated by Claude AI`
-  - `Co-Authored-By: Claude` or similar co-author lines
-  - Any other references to AI assistance
-  - Commit messages should appear as if written entirely by the human author
+- Belongs in: what someone touching this later would get wrong, such as a surprising constraint, a value that must move together with another, or a fix that covers only half the cases.
+- Stays out: rejected alternatives, earlier drafts, what a review found, how it was verified, and measurements unless the number is the reason for the decision. Reasoning, measurements and rejected alternatives belong in the design documents under `docs/`, where a project has them.
+- State a fact once, in the place where it will be looked for.
 
-## General checks before creating a commit
+## No AI tells
 
-- Verify which repo a file lives in (check for symlinks) before committing dotfiles changes.
+- **Comments:** none that restate the code or explain the change to a reader. Match the comment density of the surrounding file; most code here has none.
+- **Leftovers:** no unused or underscore-prefixed params, dead branches or "for future use" hooks.
+- **Over-engineering:** no speculative abstractions, no guards for impossible cases, no configurability nobody asked for.
+- **Prose:** no emojis (except the commit-type emoji; review replies may use them), no "Here's what I did", no bullet-point summaries in commit bodies, no formulaic hedging.
+- **Over-consistency:** don't rename or reflow untouched lines to be tidy.
+
+Before finishing, reread the diff and strip whatever a reviewer looking for AI would spot. When unsure whether a comment or abstraction belongs, it doesn't.

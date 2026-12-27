@@ -46,7 +46,7 @@ Run `python3 <skill>/scripts/chats.py list --days 30` first. Use its output to s
    - global only: read the chosen projects but stage no project memory, only propose global rules.
    Default: the project folder this chat runs in.
 2. **Team vault.** Ask only if a chosen folder has an `AGENTS.md` or `CLAUDE.md` at its root and is shared with a team. "Is <folder> a shared team vault? If yes, the dream proposes team rules for it." Record its root and rules files. Default: no vault.
-3. **Global proposals.** "Should the dream also propose global rules for `~/.claude/rules/`?" Default: yes. Record the folder as `global_rules`.
+3. **Global proposals.** "Should the dream also propose global rules for `~/.claude/rules/`?" Default: no, because every rule loads into every session. Record the folder as `global_rules`.
 4. **Model.** "Sonnet (default), Haiku (fastest, a bit less careful) or Opus (slowest, most careful)?" Then effort: medium (default), low or high.
 5. **First run.** "The first run reads the last 7 days. More days means a bigger first page." Default: 7.
 

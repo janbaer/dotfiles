@@ -154,7 +154,7 @@ ist `text` nur der neue Teil, das Zitat bleibt.
 `delete_draft` löscht endgültig, nicht in den Papierkorb. Nur verwenden, wenn
 Jan es ausdrücklich verlangt.
 
-Für den Ton gilt `no-ai-tells`: Jans eigene Sprache, knapp, keine
+Für den Ton gilt "No AI tells" aus `commits.md`: Jans eigene Sprache, knapp, keine
 Aufzählungszeichen in Fließtext, keine Floskeln wie "ich hoffe, es geht dir
 gut". Bei deutschen Texten gelten zusätzlich die Regeln aus `german-text`,
 also echte Umlaute und keine Gedankenstriche.

@@ -87,7 +87,7 @@ Keep the original structure — only update the sections that differ. Add a shor
 ### 6. Review the branch before it becomes public
 
 Pick the check by the size and risk of the change, as set out in
-`.claude/rules/pull-requests.md`: nothing for a trivial change, `/review-diff`
+`.claude/rules/git-workflow.md`: nothing for a trivial change, `/review-diff`
 for a small one, `/simplify` then `/review-diff` for the rest. Act on what they
 report, and say plainly which findings you are leaving alone and why.
 
