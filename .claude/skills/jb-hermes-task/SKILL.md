@@ -1,6 +1,6 @@
 ---
 name: hermes-task
-description: Use when a task should be handed to the Hermes Agent on the homelab server, for example a long research that the researcher bot should do while the local session continues. Trigger on phrases like "give this to hermes", "ask hermes", "let the researcher look into", "outsource this research", "send this to hermes-agent".
+description: Use when a task should be handed to the Hermes Agent on the homelab server, for example a long research that the researcher bot should do while the local session continues. Trigger on phrases like "give this to hermes", "ask hermes", "frag hermes", "sag hermes", "let the researcher look into", "outsource this research", "send this to hermes-agent".
 ---
 
 # Hermes task
