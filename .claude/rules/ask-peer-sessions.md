@@ -24,6 +24,7 @@ When a factual question about another project comes up, check whether a Claude s
 | Claude config, skills, rules, mods and shell dotfiles | `dotfiles` |
 | HowCanI app - Jans private FAQ | `howcani` |
 | Myhomepage app - Jans personal homepage project | `myhomepage` |
+| Lumen app - Jans voice assistant | `lumen` |
 | How the n8n workflows work | `n8n` |
 | Scripts to configure hermes-agent behavior | `hermes-scripts` |
 

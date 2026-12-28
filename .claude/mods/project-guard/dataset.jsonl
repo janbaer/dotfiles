@@ -37,3 +37,7 @@
 {"session": "howcani", "prompt": "Ich finde, das NixOS-Setup auf den Workstations hat sich gelohnt, was meinst du?", "expected": "general"}
 {"session": "dotfiles", "prompt": "Fasse die Logs vom Proxmox-Host zusammen und behebe den Fehler", "expected": "ansible-homelab"}
 {"session": "nixos-config", "prompt": "Schau dir an, warum die Suche in HowCanI so langsam ist", "expected": "howcani"}
+{"session": "ansible-homelab", "prompt": "Lumen soll beim Sprechen nicht mehr unterbrochen werden, wenn ich nur huste", "expected": "lumen"}
+{"session": "ansible-homelab", "prompt": "Kannst du Lumen auf lxc-01 neu ausrollen?", "expected": "ansible-homelab"}
+{"session": "lumen", "prompt": "Die Figur soll beim Zuhören den Kopf bewegen", "expected": "lumen"}
+{"session": "lumen", "prompt": "Kannst du bitte Grafana deployen?", "expected": "ansible-homelab"}

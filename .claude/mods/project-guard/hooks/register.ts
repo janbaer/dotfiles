@@ -7,6 +7,16 @@ type Decision = { choice: string; confidence: number }
 const CONTINUE = 'Hier weiter'
 const CANCEL = 'Abbrechen'
 const LOG_PROMPT_CHARS = 200
+// The engine reports a skill by the `name` in its SKILL.md, not by its folder.
+const CONFIRMED_COMMANDS = [
+  'forgejo-release',
+  'forgejo-pr-create',
+  'forgejo-pr-feedback',
+  'forgejo-pr-merge',
+  'forgejo-issue-finish',
+  'renovate-pr',
+  'feature-branch-merge',
+]
 
 const guard = atom({ plugin: 'project-guard', key: 'guard' } as const, { silenced: [] } as Guard)
 
@@ -19,10 +29,11 @@ async function currentFolder($: EngineInterface) {
   return root.split('/').filter(Boolean).pop() ?? ''
 }
 
-async function log($: EngineInterface, ...fields: string[]) {
+async function log($: EngineInterface, project: string, target: string, confidence: string, outcome: string, prompt: string) {
   const file = `${await $.env.get('HOME')}/.local/state/claude-project-guard/decisions.tsv`
+  const excerpt = prompt.slice(0, LOG_PROMPT_CHARS).replace(/\s+/g, ' ')
   await $.process.run(['sh', '-c', 'mkdir -p "${1%/*}" && cat >>"$1"', 'sh', file], {
-    stdin: `${[new Date().toISOString(), ...fields].join('\t')}\n`,
+    stdin: `${[new Date().toISOString(), project, target, confidence, outcome, excerpt].join('\t')}\n`,
   })
 }
 
@@ -51,6 +62,20 @@ async function readQuestion($: EngineInterface): Promise<Question> {
 
 type Verdict = { drop: string } | { context: string } | null
 
+async function ask($: EngineInterface, question: string) {
+  const answer = await $.ui.ask(question, { options: [CONTINUE, CANCEL], header: 'Project guard' }).catch(() => CANCEL)
+  const outcome = answer === CONTINUE ? 'continue' : answer === CANCEL ? 'cancel' : 'note'
+  return { outcome, context: `Answer of the user to the project-guard question: ${answer}` }
+}
+
+async function checkCommand($: EngineInterface, command: string, text: string): Promise<Verdict> {
+  if (!CONFIRMED_COMMANDS.includes(command) || !(await enabled($))) return null
+  const current = await currentFolder($)
+  const { outcome } = await ask($, `/${command} in ${current} ausführen?`)
+  await log($, current, `/${command}`, '-', outcome, text).catch(() => {})
+  return outcome === 'continue' ? null : { drop: `/${command} in ${current} abgebrochen.` }
+}
+
 async function check($: EngineInterface, text: string): Promise<Verdict> {
   if (!(await enabled($))) return null
   const projects: Project[] = JSON.parse(await $.fs.read(`${$.plugin.root}/projects.json`))
@@ -63,20 +88,14 @@ async function check($: EngineInterface, text: string): Promise<Verdict> {
   const foreign = target && target.folder !== current && decision.confidence >= question.minConfidence
   if (!foreign || (await read($, guard)).silenced.includes(target.folder)) return null
 
-  const answer = await $.ui
-    .ask(`Der Prompt klingt nach ${target.folder} (${target.description}). Hier senden?`, {
-      options: [CONTINUE, CANCEL],
-      header: 'Project guard',
-    })
-    .catch(() => CANCEL)
-  const outcome = answer === CONTINUE ? 'continue' : answer === CANCEL ? 'cancel' : 'note'
-  await log($, current, target.folder, String(decision.confidence), outcome, text.slice(0, LOG_PROMPT_CHARS).replace(/\s+/g, ' ')).catch(() => {})
+  const { outcome, context } = await ask($, `Der Prompt klingt nach ${target.folder} (${target.description}). Hier senden?`)
+  await log($, current, target.folder, String(decision.confidence), outcome, text).catch(() => {})
 
   if (outcome === 'continue') {
     await update($, guard, g => ({ ...g, silenced: [...g.silenced, target.folder] }))
     return null
   }
-  if (outcome === 'note') return { context: `Answer of the user to the project-guard question: ${answer}` }
+  if (outcome === 'note') return { context }
   return { drop: `Prompt gehört wohl nach ${target.folder}.` }
 }
 
@@ -98,9 +117,9 @@ export const register: Register = on => {
   })
 
   on('prompt.submit', async ($, e, next) => {
-    if (e.origin.kind !== 'composer' || e.command) return next(e)
+    if (e.origin.kind !== 'composer') return next(e)
     let failure: string | undefined
-    const verdict = await check($, e.text).catch(error => {
+    const verdict = await (e.command ? checkCommand($, e.command.name, e.text) : check($, e.text)).catch(error => {
       failure = `Project guard wirkungslos: ${error instanceof Error ? error.message : String(error)}`
       return null
     })

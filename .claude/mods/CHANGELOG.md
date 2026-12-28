@@ -2,6 +2,12 @@
 
 This file describes all changes to the mods in this directory. Versions are the `version` in each mod's `plugin.json`; an entry without a version left it unchanged.
 
+## 2026-12-28
+---
+
+- project-guard 0.3.0: Release, merge and PR commands ask every time and name the project of the session, because a command in the wrong session says nothing the decision model could notice. Any answer but "Hier weiter" stops the command. The list is `CONFIRMED_COMMANDS` in `register.ts`.
+- project-guard 0.3.0: Knows Lumen, so it warns in and about that project too.
+
 ## 2026-12-19
 ---
 

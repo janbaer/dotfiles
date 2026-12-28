@@ -104,7 +104,41 @@ test('does not ask when switched off', async ($, on) => {
   expect(seen.asked).toHaveLength(0)
 })
 
-test('does not ask for a slash command', async ($, on) => {
+const release = { text: '/jb-forgejo-release', command: { name: 'forgejo-release', args: '' }, ...RUN }
+
+test('a release asks every time and names the session project', async ($, on) => {
+  const seen = setup(on, ['Hier weiter', 'Abbrechen'])
+  const first = await $.prompt.submit(release)
+  const second = await $.prompt.submit(release)
+  expect(first.drop).toBeUndefined()
+  expect(second.drop).toContain('dotfiles')
+  expect(seen.asked).toEqual(Array(2).fill('/forgejo-release in dotfiles ausführen?'))
+  expect(seen.calls.downstream).toBe(1)
+  expect(seen.logged.join('')).toContain('cancel')
+})
+
+test('a release asks in a project missing from the list, without the decision model', async ($, on) => {
+  const seen = setup(on, ['Abbrechen'], { projects: '[]', model: 'error' })
+  const result = await $.prompt.submit(release)
+  expect(result.drop).toBeDefined()
+  expect(seen.asked).toHaveLength(1)
+})
+
+test('free text stops a release', async ($, on) => {
+  const seen = setup(on, ['nein, falsches Projekt'])
+  const result = await $.prompt.submit(release)
+  expect(result.drop).toBeDefined()
+  expect(seen.calls.downstream).toBe(0)
+})
+
+test('a release does not ask when switched off', async ($, on) => {
+  const seen = setup(on, ['Abbrechen'], { enabled: false })
+  const result = await $.prompt.submit(release)
+  expect(result.drop).toBeUndefined()
+  expect(seen.asked).toHaveLength(0)
+})
+
+test('does not ask for any other slash command', async ($, on) => {
   const seen = setup(on, ['Abbrechen'])
   const result = await $.prompt.submit({ text: '/foo ansible', command: { name: 'foo', args: 'ansible' }, ...RUN })
   expect(result.drop).toBeUndefined()

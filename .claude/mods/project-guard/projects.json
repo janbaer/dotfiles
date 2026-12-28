@@ -24,6 +24,10 @@
     "description": "Myhomepage app, Jan's personal homepage"
   },
   {
+    "folder": "lumen",
+    "description": "Lumen app, Jan's voice assistant for the phone: spoken conversation, animated figure, memory"
+  },
+  {
     "folder": "n8n",
     "description": "n8n workflows: how they work, automations, the PR reviewer"
   },
