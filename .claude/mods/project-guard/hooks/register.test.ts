@@ -205,10 +205,18 @@ const pass = (name: string, options: Options) =>
 pass('a task for the own project passes', { model: { choice: 'dotfiles', confidence: 0.9 } })
 pass('a prompt to another session passes', { model: { choice: 'message', confidence: 0.95 } })
 pass('a general prompt passes', { model: { choice: 'general', confidence: 0.9 } })
-pass('an unsure decision passes', { model: { choice: 'ansible-homelab', confidence: 0.4 } })
 pass('a failing decision model passes', { model: 'error' })
 
 pass('a session of an unknown project is never asked', { projects: JSON.stringify([{ folder: 'other', description: 'x' }]) })
+
+test('an unsure decision passes and is logged', async ($, on) => {
+  const seen = setup(on, ['Abbrechen'], { model: { choice: 'ansible-homelab', confidence: 0.4 } })
+  const result = await $.prompt.submit({ text: 'run ansible now', ...RUN })
+  expect(result.drop).toBeUndefined()
+  expect(seen.asked).toHaveLength(0)
+  expect(seen.logged).toHaveLength(1)
+  expect(seen.logged[0]).toContain('dotfiles\tansible-homelab\t0.4\tunsure\trun ansible now')
+})
 
 test('a failing decision model shows in the status until it answers again', async ($, on) => {
   const options: Options = { model: 'error' }

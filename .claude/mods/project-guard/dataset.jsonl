@@ -41,3 +41,4 @@
 {"session": "ansible-homelab", "prompt": "Kannst du Lumen auf lxc-01 neu ausrollen?", "expected": "ansible-homelab"}
 {"session": "lumen", "prompt": "Die Figur soll beim Zuhören den Kopf bewegen", "expected": "lumen"}
 {"session": "lumen", "prompt": "Kannst du bitte Grafana deployen?", "expected": "ansible-homelab"}
+{"session": "ansible-homelab", "prompt": "Ich habe die letzten Fragen wieder am falschen Projekt gestellt. Ich dachte, ich wäre im Lumen-Projekt, bin aber im Hansel-und-Gretel-Projekt. Irgendwie hat der Hook nicht gegriffen, der das prüfen soll – das Gate.", "expected": "dotfiles"}

@@ -85,8 +85,11 @@ async function check($: EngineInterface, text: string): Promise<Verdict> {
   const question = await readQuestion($)
   const decision = await classify($, question, projects, current, text)
   const target = projects.find(project => project.folder === decision.choice)
-  const foreign = target && target.folder !== current && decision.confidence >= question.minConfidence
-  if (!foreign || (await read($, guard)).silenced.includes(target.folder)) return null
+  if (!target || target.folder === current || (await read($, guard)).silenced.includes(target.folder)) return null
+  if (decision.confidence < question.minConfidence) {
+    await log($, current, target.folder, String(decision.confidence), 'unsure', text).catch(() => {})
+    return null
+  }
 
   const { outcome, context } = await ask($, `Der Prompt klingt nach ${target.folder} (${target.description}). Hier senden?`)
   await log($, current, target.folder, String(decision.confidence), outcome, text).catch(() => {})

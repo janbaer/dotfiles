@@ -5,6 +5,7 @@ This file describes all changes to the mods in this directory. Versions are the 
 ## 2026-12-28
 ---
 
+- project-guard 0.3.1: Logs a prompt as `unsure`, without asking, when the model picks another project but stays below `minConfidence`. Two misplaced prompts passed unnoticed, and the log shows how many false alarms a lower threshold would bring. A prompt judged `general` is still not logged.
 - project-guard 0.3.0: Release, merge and PR commands ask every time and name the project of the session, because a command in the wrong session says nothing the decision model could notice. Any answer but "Hier weiter" stops the command. The list is `CONFIRMED_COMMANDS` in `register.ts`.
 - project-guard 0.3.0: Knows Lumen, so it warns in and about that project too.
 
