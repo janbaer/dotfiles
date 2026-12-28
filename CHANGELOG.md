@@ -2,6 +2,18 @@
 
 This file describes all changes in the project.
 
+## 2026-12-28
+---
+
+- Let the `project-guard` mod ask before every typed release, merge or PR command and name the project of the session, because a release meant for Lumen was started in the ansible-homelab session. The mod now knows Lumen too (#42)
+- Wait for the CI before a Forgejo PR is merged, because a PR could be approved and merged before a job failed
+- Stop `renovate-pr` when a repo's `.renovate-merge.md` has unknown sections, because renamed ones were skipped unnoticed
+- Take the date in date-dependent skills when they are called, so the date from the session start cannot leak in, and set due dates in Vikunja with the right UTC offset across the clock change
+- Start `appointment-import`, `dream` and `project-handover` only by hand, because `appointment-import` uploads events and deletes the source files, and phrases like "Übergabe" triggered the others by accident
+- Keep the fixed Claude settings in `nixos-config` instead of here, so switching the model no longer shows up as a change in git
+- Let "das Thema parken" trigger the park mode of `handoff`
+- Drop the `/reload` command, which `/restart` replaces
+
 ## 2026-12-18
 ---
 
