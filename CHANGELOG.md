@@ -2,6 +2,11 @@
 
 This file describes all changes in the project.
 
+## 2026-12-29
+---
+
+- Hand changes in another project to that project's session, because sessions changed other projects without Jan noticing. `/accept-from` lets a session take such tasks without a further go
+
 ## 2026-12-28
 ---
 

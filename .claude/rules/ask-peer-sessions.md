@@ -1,4 +1,14 @@
-# Ask peer sessions before asking Jan
+# Work and questions about other projects
+
+## Changes belong to the project's own session
+
+Every project has its own session. A project is a folder under `~/Projects`. Never change anything in another one than your own yourself: no file edits, git operations, issues, PRs, or deploys and rebuilds run from it, also not through a subagent. Reading is fine, and so are writes to a specific path that a rule, or a skill Jan invoked, prescribes.
+
+- Check for that project's session (below) and hand it the task: goal, reason and what you already know. Tell Jan in one line what went to which session. The receiving session gets its own go from Jan, unless Jan accepted tasks from the sender there with `/accept-from`.
+- No session running: say what needs to change there and stop. Jan opens a session or allows it explicitly.
+- That permission is its own question naming the project. A go that comes with other requests, or for a plan that mentions the change somewhere, does not count.
+
+## Ask peer sessions before asking Jan
 
 When a factual question about another project comes up, check whether a Claude session for that project is running and ask it with `SendMessage` before asking Jan.
 
@@ -8,9 +18,10 @@ When a factual question about another project comes up, check whether a Claude s
 ## Finding the session
 
 1. Call `ListAgents`. Only local sessions marked `interactive` count, never cloud or Remote Control sessions.
-2. A session is named after its folder plus a two-character suffix (`ansible-homelab-5a`). Match `{folder}-xx` exactly, not as a prefix, so `dotfiles-extra` is not taken for `dotfiles`.
-3. If the name does not settle it, use the table.
-4. More than one match: ask Jan. `projects-*` belongs to no single project.
+2. Session names rarely tell the project, so match by folder. This lists name and working directory:
+   `gojq -r '[.name, .cwd] | @tsv' ~/.claude/sessions/*.json`
+3. The working directory must be the project folder or lie inside it, so `dotfiles-extra` is not taken for `dotfiles`. The table says which folder a topic belongs to.
+4. More than one match: ask Jan. A session in `~/Projects` itself belongs to no single project.
 5. No match: read the project folder directly (read-only) before asking Jan.
 
 | Topic | Folder |
@@ -27,7 +38,7 @@ When a factual question about another project comes up, check whether a Claude s
 
 Jan extends the table when a topic does not map by name.
 
-## Asking
+## Asking a question
 
 - The first line is the question, self-contained. Say that no acknowledgement is needed.
 - The answer comes back as a `<cross-session-message>`. Reply only with a follow-up question.
