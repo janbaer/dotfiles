@@ -14,6 +14,8 @@ type Options = {
   fails?: 'repo' | 'store' | 'state.get' | 'state.set'
   downstreamFails?: boolean
   model?: { choice: string; confidence: number } | 'error'
+  origin?: string
+  prStatus?: number
 }
 
 function setup(on: any, answers: (string | 'esc')[], options: Options = {}) {
@@ -21,6 +23,7 @@ function setup(on: any, answers: (string | 'esc')[], options: Options = {}) {
   const asked: string[] = []
   const logged: string[] = []
   const statuses: string[] = []
+  const prRequests: string[] = []
   const calls = { downstream: 0, injected: 0 }
   const fail = (event: string) => () => {
     calls.injected++
@@ -30,14 +33,20 @@ function setup(on: any, answers: (string | 'esc')[], options: Options = {}) {
   else mock.store(on, enabled ? {} : { enabled: false })
   if (fails === 'state.get') on('state.get', fail('state.get'))
   if (fails === 'state.set') on('state.set', fail('state.set'))
-  mock.env(on, { HOME: '/home/x', OPENROUTER_API_KEY: 'k' })
+  mock.env(on, { HOME: '/home/x', FORGEJO_API_TOKEN: 'test', OPENROUTER_API_KEY: 'k' })
   mock.clock(on)
-  on('http.fetch', () => ({
-    value:
-      options.model === 'error'
-        ? { ok: false, status: 500, text: '' }
-        : { ok: true, status: 200, text: JSON.stringify({ answers: { topic: options.model ?? model } }) },
-  }))
+  on('http.fetch', (_: unknown, e: any) => {
+    if (String(e.url).includes('/pulls/')) {
+      prRequests.push(String(e.url))
+      return { value: { ok: options.prStatus === 200, status: options.prStatus, text: '' } }
+    }
+    return {
+      value:
+        options.model === 'error'
+          ? { ok: false, status: 500, text: '' }
+          : { ok: true, status: 200, text: JSON.stringify({ answers: { topic: options.model ?? model } }) },
+    }
+  })
   on('session.repo', fails === 'repo' ? fail('session.repo') : () => ({ value: { root: '/home/x/Projects/dotfiles', remote: null, internal: false } }))
   on('fs.read', (_: unknown, e: any) => ({
     value: String(e.path).endsWith('question.json') ? (options.question ?? QUESTION) : projects,
@@ -51,6 +60,9 @@ function setup(on: any, answers: (string | 'esc')[], options: Options = {}) {
     return { result: { questions: e.questions, answers: { [question]: answer } }, text: answer }
   })
   on('process.run', (_: unknown, e: any) => {
+    if (e.argv?.[0] === 'git') {
+      return { value: { exitCode: 0, stdout: `${options.origin}\n`, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+    }
     logged.push(String(e.init?.stdin))
     return { value: { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
@@ -63,7 +75,7 @@ function setup(on: any, answers: (string | 'esc')[], options: Options = {}) {
     statuses.push(JSON.stringify(e))
     return { value: undefined }
   })
-  return { asked, logged, statuses, calls }
+  return { asked, logged, statuses, prRequests, calls }
 }
 
 test('cancel drops the prompt', async ($, on) => {
@@ -143,6 +155,32 @@ test('does not ask for any other slash command', async ($, on) => {
   const result = await $.prompt.submit({ text: '/foo ansible', command: { name: 'foo', args: 'ansible' }, ...RUN })
   expect(result.drop).toBeUndefined()
   expect(seen.asked).toHaveLength(0)
+})
+
+const renovate = { text: '/renovate-pr 12', command: { name: 'renovate-pr', args: '12' }, ...RUN }
+
+for (const origin of ['ssh://git@forgejo/jan/dotfiles.git', 'git@forgejo:jan/dotfiles.git', 'https://forgejo.home.janbaer.de/jan/dotfiles']) {
+  test(`a renovate PR found behind ${origin} passes without a question`, async ($, on) => {
+    const seen = setup(on, ['Abbrechen'], { origin, prStatus: 200 })
+    const result = await $.prompt.submit(renovate)
+    expect(result.drop).toBeUndefined()
+    expect(seen.asked).toHaveLength(0)
+    expect(seen.prRequests).toEqual(['https://forgejo.home.janbaer.de/api/v1/repos/jan/dotfiles/pulls/12'])
+  })
+}
+
+test('a renovate PR missing in the repo is dropped', async ($, on) => {
+  const seen = setup(on, [], { origin: 'ssh://git@forgejo/jan/dotfiles.git', prStatus: 404 })
+  const result = await $.prompt.submit(renovate)
+  expect(result.drop).toContain('#12')
+  expect(seen.asked).toHaveLength(0)
+})
+
+test('the Forgejo token is not sent for a repo on another host', async ($, on) => {
+  const seen = setup(on, ['Abbrechen'], { origin: 'git@github.com:janbaer/dotfiles.git', prStatus: 200 })
+  await $.prompt.submit(renovate)
+  expect(seen.prRequests).toHaveLength(0)
+  expect(seen.asked).toHaveLength(1)
 })
 
 test('a broken project list lets the prompt through once', async ($, on) => {
