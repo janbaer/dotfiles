@@ -75,6 +75,8 @@ Nenn ihm dazu die Bilanz der Gewohnheiten aus „Woran Claude erinnert" im Tageb
 
 ### 6. Vorsätze für nächste Woche (3 Minuten)
 
+**Nur im letzten Rückblick des Monats:** Maßgeblich ist der Sonntag der besprochenen KW, nicht der heutige Tag. Liegt er plus sieben Tage in einem anderen Monat (`date -d 'YYYY-MM-DD +7 days' +%m`), geh vorher die Jahresziele durch. Lies `Weekly/* - Vorschau Jahresziele JJJJ.md` für das Jahr dieses Sonntags, alle Wochenberichte des Monats und den letzten Abschnitt `### Jahresziele` davor. Gibt es keine Vorschau, entfällt die Prüfung der Jahresziele. Sag zu jedem Ziel in einem Satz, was die Wochenberichte des Monats dazu hergeben, auch zu den Punkten unter „Prüfen". Dann frage: **"Welches Ziel braucht im nächsten Monat eine Änderung?"** Ein Ziel, das zwei Monate hintereinander liegen bleibt, bekommt einen anderen Platz im Alltag oder fliegt raus. Die Vorschau selbst änderst du nur, wenn Jan es sagt.
+
 Frage: **"Wenn du dir für nächste Woche nur 3 Dinge vornehmen könntest — was wären die?"**
 
 Drei. Nicht fünf. Nicht alles von dieser Woche plus drei neue Sachen. Drei.
@@ -145,6 +147,9 @@ Nach dem Gespräch, erstelle einen Rückblick im folgenden Format und hänge ihn
 
 ### Projekte & Lernen
 [Was gemacht/gelernt wurde]
+
+### Jahresziele
+[Nur im letzten Rückblick des Monats: pro Ziel eine Zeile mit dem Stand, dazu die vereinbarte Änderung]
 
 ### Vorsätze nächste Woche
 1. **[Vorsatz 1]** — Erledigt = [Definition]. Erster Schritt: [konkreter Schritt]

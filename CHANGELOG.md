@@ -2,6 +2,12 @@
 
 This file describes all changes in the project.
 
+## 2027-01-01
+---
+
+- Add `diary-yearly-review`, started only by hand, so the yearly review and the goals for the new year don't have to be worked out from scratch every December
+- Check the yearly goals in the last `diary-weekly-review` of each month, because goals were written down in January and not looked at again
+
 ## 2026-12-29
 ---
 
