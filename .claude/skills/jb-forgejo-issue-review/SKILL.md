@@ -30,7 +30,9 @@ When a later decision removes or replaces a part of a reviewed design, run the r
 > - A new part that is not needed: for every service, workflow, script or repository the ticket adds or involves, name what would be missing without it. Check first whether the system where the triggering event happens can do the job itself, and whether two parts can be one. Look the capability up in the official docs (Context7 first), and in the source code when the docs are silent; cite what you found. Still unconfirmed: report it as a finding whose acceptance criterion is the cheapest experiment that settles it, to run before the part is built.
 > - An existing mechanism in the repository that the ticket ignores or duplicates.
 > - A change that has to be made in several places together, with nothing that keeps them in step.
-> - The next likely change to the result (a new colour, a new field, a new case): who makes it, and in how many files?
+> - The next likely change to the result (a new colour, a new field): who makes it, and in how many files?
+>
+> Report only what matters for the use case in the ticket. A "what if" scenario is not a finding. Exception: name a risk of data loss or exposed secrets in one line.
 >
 > Report at most three findings, most important first. Report fewer, or "no findings", when that is the truth; for a small ticket "no findings" is the normal result, and padding hides the findings that matter. For each finding give: what is wrong in the straightforward implementation, the concrete next change that would hurt (a scenario, not a principle), the evidence in the repository (file or existing pattern, or "not verified"), and one acceptance criterion that states the wanted outcome as behaviour and can be checked by a command or test, without prescribing the technique. Example: "The look of the mail changes by editing one file and no Python is touched; a test changes only that file and sees the output change."
 >

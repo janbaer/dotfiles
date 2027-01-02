@@ -66,7 +66,7 @@ Run the `forgejo-issue-create` skill with these deviations:
 - Steps 3 and 4 are replaced by the draft from step 5. No field is asked.
 - Field 10 is `Blocked`.
 - The issue is never assigned to Hermes. The Hermes checks do not run.
-- In step 6 both reviews always run; the exception for trivial issues does not apply, since step 2 already sorted those out. You weigh the findings yourself instead of letting Jan pick. A finding that depends on his preference becomes an open decision. When the findings you take change more than the wording, reassess the draft once with all of them applied, before the issue is created.
+- In step 6 both reviews always run; the exception for trivial issues does not apply, since step 2 already sorted those out. You weigh the findings yourself instead of letting Jan pick. A finding that depends on his preference becomes an open decision. Drop a finding about a special case outside normal use; only a risk of data loss or exposed secrets becomes an open decision. When the findings you take change more than the wording, reassess the draft once with all of them applied, before the issue is created.
 - Step 7 is left out: no preview and no confirmation. The proposed model and effort become the labels as they are.
 - The issue text and the comment are **English**, whatever language Jan used.
 - The comment is the one below. Verdict, size and caveats come from the Coder's latest answer, not from the draft, so they stay complete when the reviews change the draft.

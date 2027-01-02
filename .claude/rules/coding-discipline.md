@@ -12,6 +12,8 @@ These guidelines favor caution over speed. For trivial tasks, use judgment.
 
 Write the minimum code that solves the problem: no features beyond the request, no abstractions for single-use code, no unrequested configurability, no error handling for impossible scenarios. If a senior engineer would call it overcomplicated, simplify.
 
+This also applies to planning: interviews, issues, specs and reviews. Jan defines the use case and the cases to handle. Cover these and the failures that occur in normal use. Leave out "what if" scenarios: no question, no criterion, no test step. Jan asks for a special case when he needs it. Exception: name a risk of data loss or exposed secrets in one line, and let Jan decide.
+
 ## 3. Surgical changes
 
 Every changed line traces directly to the request.

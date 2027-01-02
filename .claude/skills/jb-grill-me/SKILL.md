@@ -1,13 +1,13 @@
 ---
 name: grill-me
 model: opus
-description: Interview the user relentlessly about a plan or design until reaching shared understanding, resolving each branch of the decision tree. Use when user wants to stress-test a plan, get grilled on their design, or mentions "grill me". `continue` resumes a paused interview.
+description: Interview the user about a plan or design until reaching shared understanding, resolving the decisions its normal use needs. Use when user wants to stress-test a plan, get grilled on their design, or mentions "grill me". `continue` resumes a paused interview.
 argument-hint: "Topic of the interview, or 'continue' to resume a paused one from a handoff in the current directory"
 ---
 
 If the argument is `continue`, resume a paused interview as described under **Pausing and continuing** below instead of starting a new one.
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+Interview the user until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it. Only decisions the normal use case needs are branches, special cases are not (section 2 of `~/.claude/rules/coding-discipline.md`, including its exception).
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled — the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round, then wait for the answers before the next round.
 
@@ -24,7 +24,7 @@ Each round the user answers reshapes the tree — settled decisions push the fro
 
 Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it — don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report — ask the rest of the frontier now. The _decisions_ are the user's — put each to them and wait.
 
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+The session is done when the frontier is empty: every decision the normal use case needs is settled, none silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
 
 ## Pausing and continuing
 
