@@ -18,11 +18,9 @@ When a factual question about another project comes up, check whether a Claude s
 ## Finding the session
 
 1. Call `ListAgents`. Only local sessions marked `interactive` count, never cloud or Remote Control sessions.
-2. Session names rarely tell the project, so match by folder. This lists name and working directory:
-   `gojq -r '[.name, .cwd] | @tsv' ~/.claude/sessions/*.json`
-3. The working directory must be the project folder or lie inside it, so `dotfiles-extra` is not taken for `dotfiles`. The table says which folder a topic belongs to.
-4. More than one match: ask Jan. A session in `~/Projects` itself belongs to no single project.
-5. No match: read the project folder directly (read-only) before asking Jan.
+2. A session is named after its project folder, so match the name exactly. The table says which folder a topic belongs to.
+3. More than one match: ask Jan.
+4. No match: read the project folder directly (read-only) before asking Jan.
 
 | Topic | Folder |
 | --- | --- |
